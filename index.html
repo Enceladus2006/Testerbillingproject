@@ -3,7 +3,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Monitoring Tagihan KSOP Labuan Bajo</title>
 
 <style>
@@ -13,149 +13,314 @@
     --gold: #d4a72c;
     --bg: #f3f6f9;
     --border: #dfe5ea;
+    --text: #263238;
 }
+
 * { box-sizing: border-box; }
+
 body {
     margin: 0;
     font-family: Arial, sans-serif;
     background: var(--bg);
-    color: #263238;
+    color: var(--text);
 }
+
+/* HEADER */
 .official-header {
     background: white;
     border-bottom: 4px solid var(--gold);
     padding: 14px;
 }
+
 .official-header-inner {
     display: flex;
-    justify-content: center;
     align-items: center;
+    justify-content: center;
     gap: 14px;
-    text-align: center;
+    max-width: 1200px;
+    margin: auto;
 }
-.official-logo { width: 60px; height: 70px; object-fit: contain; }
-.official-title { color: #17324d; line-height: 1.35; }
+
+.official-logo {
+    width: 60px;
+    height: 70px;
+    object-fit: contain;
+}
+
+.official-title {
+    text-align: center;
+    color: #17324d;
+    line-height: 1.35;
+}
+
 .ministry { font-size: 13px; font-weight: bold; }
-.office { font-size: 17px; font-weight: bold; }
+.office { font-size: 17px; font-weight: 800; }
 .location { font-size: 13px; font-weight: bold; }
 
-.layout { display: flex; min-height: calc(100vh - 100px); }
+/* NAVIGATION */
 .sidebar {
-    width: 230px;
-    flex-shrink: 0;
     background: var(--dark);
     color: white;
 }
-.sidebar-header { padding: 14px; display: grid; gap: 8px; }
-button, select, input { font: inherit; }
-.login-button {
-    border: 0;
-    padding: 11px;
+
+.sidebar-header {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+}
+
+.btn-login {
+    flex: 1;
+    padding: 10px;
+    border: none;
     border-radius: 6px;
-    cursor: pointer;
-    font-weight: bold;
     background: var(--gold);
     color: #17324d;
-}
-.login-button.user { background: #27ae60; color: white; }
-.nav-button {
-    width: 100%;
-    padding: 14px;
-    text-align: left;
-    color: white;
-    border: 0;
-    background: transparent;
+    font-weight: bold;
     cursor: pointer;
 }
-.nav-button.active, .nav-button:hover { background: var(--primary); }
-.main { flex: 1; min-width: 0; padding: 18px; max-width: 1300px; margin: auto; }
-.heading { text-align: center; margin-bottom: 18px; }
-.heading h1 { font-size: 24px; margin: 4px; color: #263b50; }
-.subtitle { color: #607d8b; font-size: 13px; }
 
-.filter-panel, .data-panel {
+.btn-login.user {
+    background: #27ae60;
+    color: white;
+}
+
+.sidebar-menu {
+    display: flex;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    overflow-x: auto;
+}
+
+.sidebar-menu button {
+    padding: 13px 20px;
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+}
+
+.sidebar-menu button.active {
+    background: var(--primary);
+    border-bottom-color: var(--gold);
+}
+
+/* MAIN CONTENT */
+.main-wrapper {
+    max-width: 1300px;
+    margin: auto;
+    padding: 18px;
+}
+
+.header-section {
+    text-align: center;
+    margin-bottom: 18px;
+}
+
+h1 {
+    color: #263b50;
+    font-size: 24px;
+    margin-bottom: 6px;
+}
+
+.subtitle {
+    color: #607d8b;
+    font-size: 13px;
+}
+
+.filter-panel {
     background: white;
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 9px;
+    padding: 14px;
     margin-bottom: 18px;
-    overflow: hidden;
 }
-.filter-panel { padding: 14px; }
+
+.filter-title {
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
 .filter-controls {
     display: grid;
     grid-template-columns: 2fr 1fr 1fr auto;
     gap: 8px;
 }
-.filter-controls input, .filter-controls select {
-    width: 100%;
+
+.search-group {
+    display: flex;
+    gap: 6px;
+}
+
+input, select {
     min-width: 0;
     padding: 10px;
-    border: 1px solid #ccd5dc;
-    border-radius: 5px;
+    border: 1px solid #cfd8df;
+    border-radius: 6px;
+    font-size: 13px;
 }
-.action-button {
-    border: 0;
-    padding: 10px 14px;
-    border-radius: 5px;
-    color: white;
-    background: var(--primary);
+
+.search-group input { flex: 1; }
+
+button {
     cursor: pointer;
 }
-.reset-button { background: #607d8b; }
-.refresh-button { background: #27ae60; margin-bottom: 12px; }
-.panel-title {
+
+.search-group button,
+#resetFilter,
+#refreshButton {
+    border: none;
+    border-radius: 6px;
+    padding: 9px 14px;
+    color: white;
+    background: var(--primary);
+    font-weight: bold;
+}
+
+#resetFilter { background: #607d8b; }
+#refreshButton { background: #27ae60; }
+
+.section {
+    display: none;
+}
+
+.section.active {
+    display: block;
+}
+
+.column-header {
     background: linear-gradient(135deg, var(--dark), var(--primary));
     color: white;
     padding: 13px;
     text-align: center;
     font-weight: bold;
+    border-radius: 9px 9px 0 0;
 }
-.table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; }
+
+.table-responsive {
+    overflow-x: auto;
+    background: white;
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 9px 9px;
+    box-shadow: 0 3px 8px rgba(0,0,0,.06);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
 th, td {
-    padding: 10px;
+    padding: 11px;
     border-bottom: 1px solid var(--border);
     text-align: left;
     font-size: 13px;
+    vertical-align: middle;
+}
+
+th {
+    background: #f7f9fb;
+    color: #30485f;
+    position: sticky;
+    top: 0;
+}
+
+.clickable-row { cursor: pointer; }
+.clickable-row:hover { background: #f0f4f8; }
+
+code {
+    background: #eef2f5;
+    padding: 4px 6px;
+    border-radius: 4px;
     white-space: nowrap;
 }
-th { background: #f7f9fb; color: #30485f; }
-tr.clickable-row { cursor: pointer; }
-tr.clickable-row:hover { background: #edf4fa; }
-code { background: #eef2f5; padding: 4px; border-radius: 4px; }
-.download-button {
-    border: 0;
-    padding: 7px 10px;
-    color: white;
+
+.btn-download {
     background: #27ae60;
-    border-radius: 4px;
-    cursor: pointer;
+    color: white;
+    border: none;
+    padding: 7px 10px;
+    border-radius: 5px;
+    font-size: 12px;
+    white-space: nowrap;
 }
-.hidden { display: none !important; }
-.status-message { text-align: center; padding: 18px; color: #607d8b; }
-.modal {
+
+.status-message {
+    padding: 20px;
+    text-align: center;
+    color: #607d8b;
+}
+
+.hidden-row { display: none; }
+
+/* LOGIN MODAL */
+.modal-overlay {
     display: none;
     position: fixed;
     inset: 0;
-    background: #0008;
-    z-index: 1000;
-    align-items: center;
+    background: rgba(0,0,0,.55);
+    z-index: 2000;
     justify-content: center;
+    align-items: center;
 }
-.modal.active { display: flex; }
+
+.modal-overlay.active { display: flex; }
+
 .modal-content {
     background: white;
-    width: min(90%, 380px);
+    width: 90%;
+    max-width: 380px;
     padding: 22px;
-    border-radius: 9px;
+    border-radius: 10px;
 }
-.modal-content input {
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 18px;
+}
+
+.modal-header h3 { color: var(--dark); }
+
+.close-modal {
+    border: none;
+    background: none;
+    font-size: 25px;
+}
+
+.form-group { margin-bottom: 14px; }
+
+.form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+.form-group input { width: 100%; }
+
+.btn-submit-login {
     width: 100%;
-    padding: 10px;
-    margin: 7px 0 14px;
-    border: 1px solid #ccd5dc;
-    border-radius: 5px;
+    padding: 11px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
 }
+
+.btn-submit-login:disabled {
+    background: #95a5a6;
+}
+
 #toast {
     visibility: hidden;
     position: fixed;
@@ -166,181 +331,230 @@ code { background: #eef2f5; padding: 4px; border-radius: 4px; }
     color: white;
     padding: 12px 18px;
     border-radius: 7px;
-    z-index: 2000;
+    z-index: 3000;
+    text-align: center;
+    width: max-content;
+    max-width: 90%;
+    font-size: 13px;
 }
+
 #toast.show { visibility: visible; }
 
-@media(max-width: 800px) {
-    .layout { display: block; }
-    .sidebar { width: 100%; }
-    .sidebar-header { display: flex; }
-    .login-button { flex: 1; }
-    .sidebar nav { display: flex; overflow-x: auto; }
-    .nav-button { text-align: center; white-space: nowrap; }
-    .main { padding: 10px; }
-    .filter-controls { grid-template-columns: 1fr 1fr; }
-    .heading h1 { font-size: 19px; }
+@media(max-width: 768px) {
     .office { font-size: 13px; }
-}
-@media(max-width: 450px) {
-    .official-logo { width: 45px; height: 55px; }
-    .ministry, .location { font-size: 10px; }
-    .office { font-size: 11px; }
-    .filter-controls { grid-template-columns: 1fr; }
+    .ministry, .location { font-size: 11px; }
+    .official-logo { width: 48px; height: 58px; }
+
+    .main-wrapper { padding: 12px 8px; }
+    h1 { font-size: 19px; }
+
+    .filter-controls {
+        grid-template-columns: 1fr;
+    }
+
+    .search-group {
+        width: 100%;
+    }
+
+    .search-group input { width: 100%; }
+
+    .sidebar-menu button {
+        padding: 12px 14px;
+        font-size: 12px;
+    }
 }
 </style>
 </head>
 
 <body>
 
+<!-- OFFICIAL HEADER -->
 <header class="official-header">
     <div class="official-header-inner">
-        <img class="official-logo"
-             src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Logo_of_the_Ministry_of_Transportation_of_the_Republic_of_Indonesia.svg"
-             alt="Logo Kementerian Perhubungan">
+        <img
+            class="official-logo"
+            src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Logo_of_the_Ministry_of_Transportation_of_the_Republic_of_Indonesia.svg"
+            alt="Logo Kementerian Perhubungan"
+        >
+
         <div class="official-title">
             <div class="ministry">KEMENTERIAN PERHUBUNGAN</div>
-            <div class="office">KANTOR KESYAHBANDARAN DAN OTORITAS PELABUHAN</div>
+            <div class="office">
+                KANTOR KESYAHBANDARAN DAN OTORITAS PELABUHAN
+            </div>
             <div class="location">KELAS III LABUAN BAJO</div>
         </div>
     </div>
 </header>
 
-<div class="layout">
-
-    <aside class="sidebar">
-        <div class="sidebar-header">
-            <button class="login-button" id="openAdmin">LOGIN ADMIN</button>
-            <button class="login-button user" id="openUser">LOGIN USER</button>
-        </div>
-
-        <nav>
-            <button class="nav-button active" data-section="bunker">Tagihan Bunker</button>
-            <button class="nav-button" data-section="inaport">Tagihan Inaport</button>
-            <button class="nav-button" data-section="manual">Tagihan SPB Manual</button>
-        </nav>
-    </aside>
-
-    <main class="main">
-
-        <div class="heading">
-            <h1>Dashboard Monitoring Tagihan Publik</h1>
-            <div class="subtitle">
-                Klik baris untuk menyalin Kode Billing.
-            </div>
-        </div>
-
-        <div class="filter-panel">
-            <strong>Filter dan Urutkan Data</strong>
-            <div class="filter-controls" style="margin-top:10px">
-                <input id="searchInput" type="search"
-                       placeholder="Cari kapal, agen, atau kode billing...">
-
-                <select id="searchColumn">
-                    <option value="all">Cari semua kolom</option>
-                    <option value="date">Tanggal</option>
-                    <option value="vessel">Nama Kapal</option>
-                    <option value="agency">Agen / Pemohon</option>
-                    <option value="billing">Kode Billing</option>
-                    <option value="type">Tipe Pengajuan</option>
-                </select>
-
-                <select id="dateSort">
-                    <option value="none">Urutan tanggal: Default</option>
-                    <option value="newest">Terbaru ke terlama</option>
-                    <option value="oldest">Terlama ke terbaru</option>
-                </select>
-
-                <button class="action-button reset-button" id="resetButton">Reset</button>
-            </div>
-        </div>
-
-        <button class="action-button refresh-button" id="refreshButton">
-            ↻ Muat Ulang Data
+<!-- NAVIGATION -->
+<nav class="sidebar">
+    <div class="sidebar-header">
+        <button class="btn-login" id="openAdminLoginModal">
+            LOGIN ADMIN
         </button>
 
-        <!-- BUNKER TABLE -->
-        <section class="data-panel" id="section-bunker">
-            <div class="panel-title">DATA TAGIHAN BUNKER</div>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>No</th>
-                            <th>Tanggal Kegiatan</th>
-                            <th>Nama Kapal</th>
-                            <th>Pemohon / No. HP</th>
-                            <th>Kode Billing</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="bunkerBody">
-                        <tr><td colspan="6" class="status-message">Memuat data...</td></tr>
-                    </tbody>
-                </table>
+        <button class="btn-login user" id="openUserLoginModal">
+            LOGIN USER
+        </button>
+    </div>
+
+    <ul class="sidebar-menu">
+        <li><button class="nav-btn active" data-target="bunker">BUNKER</button></li>
+        <li><button class="nav-btn" data-target="inaport">INAPORT</button></li>
+        <li><button class="nav-btn" data-target="manual">SPB MANUAL</button></li>
+    </ul>
+</nav>
+
+<!-- MAIN DASHBOARD -->
+<main class="main-wrapper">
+
+    <div class="header-section">
+        <h1>Dashboard Monitoring Tagihan Publik</h1>
+        <div class="subtitle">
+            Klik baris untuk menyalin Kode Billing.
+            Data diperbarui otomatis setiap 3 menit.
+        </div>
+    </div>
+
+    <!-- FILTER -->
+    <div class="filter-panel">
+        <div class="filter-title">🔎 Filter dan Urutkan Data</div>
+
+        <div class="filter-controls">
+            <div class="search-group">
+                <input
+                    type="search"
+                    id="globalFilter"
+                    placeholder="Cari kapal, agen, atau kode billing..."
+                >
+                <button id="btnFind">Cari</button>
             </div>
-        </section>
 
-        <!-- INAPORT TABLE -->
-        <section class="data-panel hidden" id="section-inaport">
-            <div class="panel-title">DATA TAGIHAN INAPORT</div>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>No</th>
-                            <th>Tanggal</th>
-                            <th>Nama Kapal</th>
-                            <th>Agen / Pemohon</th>
-                            <th>Kode Billing</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="inaportBody">
-                        <tr><td colspan="6" class="status-message">Memuat data...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
+            <select id="columnFilter">
+                <option value="all">Cari di Semua Kolom</option>
+                <option value="date">Tanggal</option>
+                <option value="vessel">Nama Kapal</option>
+                <option value="agent">Agen / Pemohon</option>
+                <option value="billing">Kode Billing</option>
+                <option value="type">Tipe Pengajuan</option>
+            </select>
 
-        <!-- MANUAL SPB TABLE -->
-        <section class="data-panel hidden" id="section-manual">
-            <div class="panel-title">DATA TAGIHAN SPB MANUAL</div>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>No</th>
-                            <th>Tanggal Berangkat</th>
-                            <th>Nama Kapal</th>
-                            <th>Agen / Pemilik</th>
-                            <th>Tipe Pengajuan</th>
-                            <th>Kode Billing</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody id="manualBody">
-                        <tr><td colspan="7" class="status-message">Memuat data...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
+            <select id="dateSort">
+                <option value="none">Urutan Tanggal: Default</option>
+                <option value="newest">Terbaru ke Terlama</option>
+                <option value="oldest">Terlama ke Terbaru</option>
+            </select>
 
-    </main>
-</div>
+            <button id="resetFilter">Reset</button>
+        </div>
 
-<!-- LOGIN POPUP -->
-<div class="modal" id="loginModal">
+        <div style="margin-top:10px; display:flex; justify-content:flex-end;">
+            <button id="refreshButton">↻ Perbarui Data</button>
+        </div>
+    </div>
+
+    <!-- BUNKER -->
+    <section class="section active" id="section-bunker">
+        <div class="column-header">DATA TAGIHAN BUNKER</div>
+
+        <div class="table-responsive">
+            <table data-section="bunker">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Tanggal Kegiatan</th>
+                        <th>Nama Kapal</th>
+                        <th>Pemohon / Agen</th>
+                        <th>Kode Billing</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody id="bunkerTbody">
+                    <tr><td colspan="6" class="status-message">Memuat data...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- INAPORT -->
+    <section class="section" id="section-inaport">
+        <div class="column-header">DATA TAGIHAN INAPORT</div>
+
+        <div class="table-responsive">
+            <table data-section="inaport">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Tanggal</th>
+                        <th>Nama Kapal</th>
+                        <th>Agen / Pemohon</th>
+                        <th>Tipe Pengajuan</th>
+                        <th>Kode Billing</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody id="inaportTbody">
+                    <tr><td colspan="7" class="status-message">Memuat data...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- MANUAL SPB -->
+    <section class="section" id="section-manual">
+        <div class="column-header">DATA TAGIHAN SPB MANUAL</div>
+
+        <div class="table-responsive">
+            <table data-section="manual">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Tanggal</th>
+                        <th>Nama Kapal</th>
+                        <th>Agen / Pemilik</th>
+                        <th>Tipe Pengajuan</th>
+                        <th>Kode Billing</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+
+                <tbody id="manualTbody">
+                    <tr><td colspan="7" class="status-message">Memuat data...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="loginModal">
     <div class="modal-content">
-        <h3 id="modalTitle">Login</h3>
+
+        <div class="modal-header">
+            <h3 id="modalTitle">Login Sistem</h3>
+            <button class="close-modal" id="closeLoginModal">&times;</button>
+        </div>
+
         <form id="loginForm">
             <input type="hidden" id="loginRole" value="admin">
-            <label>Username / User ID</label>
-            <input id="loginId" required>
-            <label>Password</label>
-            <input id="loginPassword" type="password" required>
-            <button class="action-button" type="submit" id="loginSubmit">Masuk</button>
-            <button class="action-button reset-button" type="button" id="closeModal">Tutup</button>
+
+            <div class="form-group">
+                <label for="loginId">User ID / Username</label>
+                <input type="text" id="loginId" required>
+            </div>
+
+            <div class="form-group">
+                <label for="loginPass">Password</label>
+                <input type="password" id="loginPass" required>
+            </div>
+
+            <button type="submit" class="btn-submit-login" id="btnSubmitLogin">
+                Masuk
+            </button>
         </form>
     </div>
 </div>
@@ -348,615 +562,941 @@ code { background: #eef2f5; padding: 4px; border-radius: 4px; }
 <div id="toast"></div>
 
 <script>
-// =====================================================
-// 1. GOOGLE SHEETS CONFIGURATION
-// EDIT THIS SECTION TO CHANGE YOUR DATA SOURCES.
-// =====================================================
+
+/* =====================================================
+   1. KONFIGURASI SUMBER GOOGLE SPREADSHEET
+   =====================================================
+
+   PENTING:
+   - Gunakan Spreadsheet ID, bukan URL lengkap.
+   - Gunakan nama tab persis seperti di Google Sheets.
+   - Tidak menggunakan GID untuk ketiga sumber data.
+   - Indeks kolom dimulai dari 0:
+     A = 0, B = 1, C = 2, dan seterusnya.
+*/
 
 const SHEETS = {
 
     bunker: {
-        // Replace this with the spreadsheet ID for BUNKER.
-        id: "13AcefjiqcPSUejVpQUVi4jF0IO",
+        name: "BUNKER",
 
-        // GID of the BUNKER worksheet/tab.
-        gid: "1548907765",
+        // GANTI dengan ID spreadsheet BUNKER yang baru.
+        id: "13AcefjiqcPSUejVpQUVi4jF0IO-M9axbPVVQY9GhtsA",
 
-        // Column numbers below are ZERO-BASED.
-        // A = 0, B = 1, C = 2, and so on.
+        // GANTI jika nama tab berbeda.
+        sheetName: "UNPAY BILL BUNKER",
+
         columns: {
-            vessel: 1,       // B: Nama kapal
-            date: 8,         // I: Tanggal kegiatan
-            agency: 7,       // H: Pemohon / No. HP
-            billing: 9,      // J: Kode billing
-            type: 10,        // K: Optional tipe pengajuan
-
-            // Set to the column containing PAID/UNPAID text.
-            // -1 means no status column is available.
-            status: -1
+            vessel: 1,       // B = Nama Kapal
+            agent: 7,        // H = Pemohon / Agen
+            date: 8,         // I = Tanggal
+            billing: 9,      // J = Kode Billing
+            type: 10,        // K = Tipe Pengajuan
+            status: 19       // T = Kolom bantu status pembayaran
         },
 
-        hasHeader: true
+        paidWords: ["lunas", "paid"],
+        unpaidWords: ["belum lunas", "unpaid"]
     },
 
     inaport: {
-        // Spreadsheet ID from the INAPORT link you provided.
+        name: "INAPORT",
+
+        // Spreadsheet ID INAPORT yang Anda berikan.
         id: "13AcefjiqcPSUejVpQUVi4jF0IO-M9axbPVVQY9GhtsA",
 
-        // GID from your INAPORT link.
-        gid: "2025007336",
+        // Nama tab INAPORT.
+        sheetName: "UNPAYED BILL INAPORT",
 
         columns: {
-            vessel: 1,       // B: CHECK / CHANGE to actual ship column
-            date: 5,         // F: CHECK / CHANGE to actual date column
-            agency: 8,       // I: CHECK / CHANGE to actual agency column
-            billing: 9,      // J: CHECK / CHANGE to actual billing column
-            type: 10,        // K: Optional type column
-
-            // You previously identified payment status in column P.
-            // P is index 15 because A starts at index 0.
-            status: 15
+            vessel: 1,       // B = Nama Kapal
+            date: 5,         // F = Tanggal
+            agent: 8,        // I = Agen
+            billing: 9,      // J = Kode Billing
+            type: 10,        // K = Tipe Pengajuan
+            status: 15       // P = Status pembayaran
         },
 
-        // The INAPORT status value "lunas" means PAID.
         paidWords: ["lunas"],
-        hasHeader: true
+        unpaidWords: []
     },
 
     manual: {
-        // Replace this with the spreadsheet ID for SPB MANUAL.
-        id: "13AcefjiqcPSUejVpQUVi4jF0IO",
+        name: "SPB MANUAL",
 
-        // GID of the MANUAL worksheet/tab.
-        gid: "1274185076",
+        // GANTI dengan ID spreadsheet MANUAL yang baru.
+        id: "13AcefjiqcPSUejVpQUVi4jF0IO-M9axbPVVQY9GhtsA",
+
+        // GANTI dengan nama tab PPK yang ingin ditampilkan.
+        sheetName: "UNPAYED BILL MANUAL",
 
         columns: {
-            vessel: 1,       // B: Nama kapal
-            date: 5,         // F: Tanggal berangkat
-            agency: 8,       // I: Agen / pemilik
-            billing: 9,      // J: Kode billing
-            type: 10,        // K: Tipe pengajuan
-
-            // Set this to a helper column containing PAID/UNPAID.
-            // Do not use a cell-color column here.
-            status: -1
+            vessel: 1,       // B = Nama Kapal
+            date: 5,         // F = Tanggal
+            agent: 8,        // I = Agen / Pemilik
+            billing: 9,      // J = Kode Billing
+            type: 10,        // K = Tipe Pengajuan
+            status: 21       // V = Status pembayaran
         },
 
-        hasHeader: true
+        paidWords: ["lunas"],
+        unpaidWords: []
     }
 };
 
 
-// =====================================================
-// 2. LOGIN SHEET SETTINGS
-// These are the account CSV URLs from your old website.
-// =====================================================
+/* =====================================================
+   2. KONFIGURASI LOGIN
+   =====================================================
 
-const ADMIN_ACCOUNT_CSV =
+   Login ini menggunakan CSV akun lama Anda.
+   URL akun lama masih memakai alamat publikasi CSV
+   yang sebelumnya Anda gunakan.
+*/
+
+// Admin accounts.
+const ADMIN_ACCOUNT_URL =
 "https://docs.google.com/spreadsheets/d/e/2PACX-1vTJMja5A8dWzcAMomGByVDbA1QrLmnKnM4zb9e0fqm1cvofBng6yDoP5fYSUorfk4bIxdJ7WiluWdsv/pub?gid=0&single=true&output=csv";
 
-const USER_ACCOUNT_CSV =
+// User accounts.
+const USER_ACCOUNT_URL =
 "https://docs.google.com/spreadsheets/d/e/2PACX-1vTJMja5A8dWzcAMomGByVDbA1QrLmnKnM4zb9e0fqm1cvofBng6yDoP5fYSUorfk4bIxdJ7WiluWdsv/pub?gid=84861723&single=true&output=csv";
 
 
-// =====================================================
-// 3. GOOGLE DRIVE PDF SETTINGS
-// Keep your existing folder ID and API key here.
-// =====================================================
+/* =====================================================
+   3. GOOGLE DRIVE PDF CONFIGURATION
+   ===================================================== */
 
-const DRIVE_FOLDER_ID = "1_0X70ezNYfDvkvcWRMFsGzfEMh3vDCVz";
-const DRIVE_API_KEY = "AIzaSyANJgUg47D-boHhKaoiFPvB9ZIdqn_KVhU";
+const GDRIVE_FOLDER_ID =
+"1_0X70ezNYfDvkvcWRMFsGzfEMh3vDCVz";
+
+// Masukkan API key Google Drive milik Anda.
+// Batasi API key agar hanya bisa digunakan untuk
+// Google Drive API dan domain website Anda.
+const GDRIVE_API_KEY =
+"AIzaSyANJgUg47D-boHhKaoiFPvB9ZIdqn_KVhU";
 
 
-// =====================================================
-// 4. CURRENT PAGE STATE
-// =====================================================
+/* =====================================================
+   4. PENGATURAN UMUM
+   ===================================================== */
 
-let activeSection = "bunker";
+const AUTO_REFRESH_SECONDS = 180;
+
 let allData = {
     bunker: [],
     inaport: [],
     manual: []
 };
 
+let currentSection = "bunker";
 
-// =====================================================
-// 5. BUILD THE GOOGLE SHEETS CSV URL
-// =====================================================
 
-function makeCsvUrl(sheet) {
-    // Google Visualization exports the selected worksheet as CSV.
-    return `https://docs.google.com/spreadsheets/d/${sheet.id}/gviz/tq?tqx=out:csv&gid=${sheet.gid}`;
+/* =====================================================
+   5. MEMBUAT URL GOOGLE SHEETS TANPA GID
+   ===================================================== */
+
+function makeSheetUrl(sheet) {
+
+    const encodedName = encodeURIComponent(sheet.sheetName);
+
+    return `https://docs.google.com/spreadsheets/d/${sheet.id}/gviz/tq?tqx=out:csv&sheet=${encodedName}`;
 }
 
 
-// =====================================================
-// 6. CSV PARSER
-// Handles commas and quoted text in spreadsheet cells.
-// =====================================================
+/* =====================================================
+   6. CSV PARSER
+   =====================================================
+
+   Membaca data CSV termasuk teks yang memiliki koma
+   di dalam tanda kutip.
+*/
 
 function parseCSV(text) {
+
     const rows = [];
     let row = [];
     let cell = "";
-    let quoted = false;
+    let insideQuotes = false;
 
     for (let i = 0; i < text.length; i++) {
+
         const char = text[i];
         const next = text[i + 1];
 
-        if (char === '"' && quoted && next === '"') {
+        if (char === '"' && insideQuotes && next === '"') {
             cell += '"';
             i++;
-        } else if (char === '"') {
-            quoted = !quoted;
-        } else if (char === "," && !quoted) {
-            row.push(cell.trim());
+        }
+
+        else if (char === '"') {
+            insideQuotes = !insideQuotes;
+        }
+
+        else if (char === "," && !insideQuotes) {
+            row.push(cell);
             cell = "";
-        } else if ((char === "\n" || char === "\r") && !quoted) {
-            if (char === "\r" && next === "\n") i++;
-            row.push(cell.trim());
-            if (row.some(value => value !== "")) rows.push(row);
+        }
+
+        else if ((char === "\n" || char === "\r") && !insideQuotes) {
+
+            if (char === "\r" && next === "\n") {
+                i++;
+            }
+
+            row.push(cell);
+
+            if (row.some(value => value.trim() !== "")) {
+                rows.push(row);
+            }
+
             row = [];
             cell = "";
-        } else {
+        }
+
+        else {
             cell += char;
         }
     }
 
-    row.push(cell.trim());
-    if (row.some(value => value !== "")) rows.push(row);
+    row.push(cell);
+
+    if (row.some(value => value.trim() !== "")) {
+        rows.push(row);
+    }
 
     return rows;
 }
 
 
-// =====================================================
-// 7. SAFE HTML TEXT
-// Prevents spreadsheet text from being treated as HTML.
-// =====================================================
+/* =====================================================
+   7. MEMBERSIHKAN TEKS HTML
+   ===================================================== */
 
-function safe(value) {
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[char]);
+function escapeHtml(value) {
+
+    const div = document.createElement("div");
+
+    div.textContent = String(value ?? "");
+
+    return div.innerHTML;
 }
 
 
-// =====================================================
-// 8. NORMALIZE DATE FOR SORTING
-// Supports common DD/MM/YYYY and YYYY-MM-DD formats.
-// =====================================================
+/* =====================================================
+   8. NOTIFIKASI TOAST
+   ===================================================== */
 
-function dateValue(value) {
-    const text = String(value || "").trim();
+function showToast(message) {
 
-    let match = text.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
-    if (match) {
-        return new Date(+match[3], +match[2] - 1, +match[1]).getTime();
-    }
+    const toast = document.getElementById("toast");
 
-    const parsed = Date.parse(text);
-    return Number.isNaN(parsed) ? 0 : parsed;
+    toast.textContent = message;
+    toast.classList.add("show");
+
+    setTimeout(() => {
+        toast.classList.remove("show");
+    }, 3000);
 }
 
 
-// =====================================================
-// 9. CHECK WHETHER A BILLING ROW IS ALREADY PAID
-// =====================================================
+/* =====================================================
+   9. MEMERIKSA STATUS PEMBAYARAN
+   ===================================================== */
 
-function isPaid(row, config) {
-    const statusColumn = config.columns.status;
+function isPaid(value, config) {
 
-    // If no status column is configured, do not guess.
-    if (statusColumn < 0) return false;
-
-    const status = String(row[statusColumn] || "")
+    const status = String(value || "")
         .trim()
         .toLowerCase();
 
-    const paidWords = config.paidWords || ["lunas", "paid"];
-
-    return paidWords.some(word => status === word.toLowerCase());
+    return config.paidWords.some(word =>
+        status === word.toLowerCase()
+    );
 }
 
 
-// =====================================================
-// 10. LOAD ONE SPREADSHEET
-// =====================================================
+/* =====================================================
+   10. MEMBACA DATA DARI GOOGLE SHEETS
+   ===================================================== */
 
 async function loadSheet(section) {
+
     const config = SHEETS[section];
-    const tbody = document.getElementById(section + "Body");
 
-    // Do not try to fetch a placeholder spreadsheet ID.
-    if (!config.id || config.id.includes("PASTE_")) {
-        tbody.innerHTML =
-            `<tr><td colspan="7" class="status-message">
-            Spreadsheet ID for ${section.toUpperCase()} has not been set.
-            </td></tr>`;
-        allData[section] = [];
-        return;
-    }
+    const tbody = document.getElementById(
+        section + "Tbody"
+    );
 
-    tbody.innerHTML =
-        `<tr><td colspan="7" class="status-message">Memuat data...</td></tr>`;
+    const column = config.columns;
+
+    tbody.innerHTML = `
+        <tr>
+            <td colspan="7" class="status-message">
+                Sedang memuat data ${config.name}...
+            </td>
+        </tr>
+    `;
 
     try {
-        const response = await fetch(makeCsvUrl(config), { cache: "no-store" });
+
+        if (
+            !config.id ||
+            config.id.startsWith("MASUKKAN_")
+        ) {
+            throw new Error(
+                "Spreadsheet ID belum diisi pada konfigurasi."
+            );
+        }
+
+        const response = await fetch(makeSheetUrl(config));
 
         if (!response.ok) {
-            throw new Error("HTTP " + response.status);
+            throw new Error(
+                "HTTP error: " + response.status
+            );
         }
 
         const csvText = await response.text();
+
+        if (
+            csvText.includes("<!DOCTYPE html") ||
+            csvText.includes("<html")
+        ) {
+            throw new Error(
+                "Google Sheets mengembalikan halaman HTML. Periksa akses publik dan nama tab."
+            );
+        }
+
         const rows = parseCSV(csvText);
 
-        // Remove the first row when it contains column headings.
-        if (config.hasHeader) rows.shift();
+        if (rows.length <= 1) {
+            allData[section] = [];
+            renderTable(section);
+            return;
+        }
 
-        const records = [];
+        // Hapus baris judul / header.
+        rows.shift();
+
+        const data = [];
 
         rows.forEach(row => {
-            const col = config.columns;
 
-            const vessel = row[col.vessel] || "";
-            const date = row[col.date] || "";
-            const agency = row[col.agency] || "";
-            const billing = row[col.billing] || "";
-            const type = col.type >= 0 ? (row[col.type] || "") : "";
+            const vessel = String(row[column.vessel] || "").trim();
+            const date = String(row[column.date] || "").trim();
+            const agent = String(row[column.agent] || "").trim();
+            const billing = String(row[column.billing] || "").trim();
+            const type = String(row[column.type] || "").trim();
+            const status = String(row[column.status] || "").trim();
 
-            // Skip incomplete rows and rows without a billing code.
-            if (!vessel.trim() || !billing.trim()) return;
+            // Lewati baris kosong.
+            if (!vessel || !billing) return;
 
-            // Skip paid records when a text status column is configured.
-            if (isPaid(row, config)) return;
+            // Lewati header jika ikut terbaca sebagai data.
+            if (vessel.toUpperCase() === "NAMA KAPAL") return;
 
-            records.push({
+            // Lewati tagihan yang sudah lunas.
+            if (isPaid(status, config)) return;
+
+            data.push({
                 vessel,
                 date,
-                agency,
+                agent,
                 billing,
                 type
             });
+
         });
 
-        allData[section] = records;
+        allData[section] = data;
+
         renderTable(section);
 
-    } catch (error) {
-        console.error("Error loading " + section, error);
+        console.log(
+            config.name + ": " + data.length + " tagihan belum lunas."
+        );
 
-        tbody.innerHTML =
-            `<tr><td colspan="7" class="status-message">
-            Gagal memuat data. Periksa ID, GID, dan akses spreadsheet.
-            </td></tr>`;
+    }
+
+    catch (error) {
+
+        console.error(
+            "Gagal memuat " + config.name,
+            error
+        );
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7" class="status-message" style="color:#e74c3c">
+                    Gagal memuat data: ${escapeHtml(error.message)}
+                </td>
+            </tr>
+        `;
     }
 }
 
 
-// =====================================================
-// 11. DISPLAY DATA IN THE TABLE
-// =====================================================
+/* =====================================================
+   11. MENAMPILKAN DATA KE TABEL
+   ===================================================== */
 
 function renderTable(section) {
-    const tbody = document.getElementById(section + "Body");
-    const records = [...allData[section]];
 
-    const sort = document.getElementById("dateSort").value;
+    const tbody = document.getElementById(
+        section + "Tbody"
+    );
 
-    // Sort records by date if the user selects a date order.
-    if (sort === "newest") {
-        records.sort((a, b) => dateValue(b.date) - dateValue(a.date));
-    } else if (sort === "oldest") {
-        records.sort((a, b) => dateValue(a.date) - dateValue(b.date));
-    }
+    const data = allData[section] || [];
 
-    if (records.length === 0) {
-        tbody.innerHTML =
-            `<tr><td colspan="7" class="status-message">Tidak ada data tagihan.</td></tr>`;
+    if (data.length === 0) {
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="7" class="status-message">
+                    Tidak ada tagihan belum lunas.
+                </td>
+            </tr>
+        `;
+
         return;
     }
 
-    tbody.innerHTML = records.map((item, index) => {
-        const typeCell = section === "manual"
-            ? `<td>${safe(item.type)}</td>`
-            : "";
+    let html = "";
 
-        return `
-        <tr class="clickable-row" data-billing="${safe(item.billing)}">
-            <td>${index + 1}</td>
-            <td>${safe(item.date)}</td>
-            <td><strong>${safe(item.vessel)}</strong></td>
-            <td>${safe(item.agency)}</td>
-            ${typeCell}
-            <td><code>${safe(item.billing)}</code></td>
-            <td>
-                <button class="download-button"
-                    onclick="event.stopPropagation(); downloadPdf('${safe(item.billing)}')">
-                    Unduh PDF
-                </button>
-            </td>
-        </tr>`;
-    }).join("");
+    data.forEach((item, index) => {
 
-    // Clicking a row copies its billing number.
-    tbody.querySelectorAll(".clickable-row").forEach(tr => {
-        tr.addEventListener("click", () => {
-            copyBilling(tr.dataset.billing);
+        const billing = escapeHtml(item.billing);
+        const date = escapeHtml(item.date);
+        const vessel = escapeHtml(item.vessel);
+        const agent = escapeHtml(item.agent);
+        const type = escapeHtml(item.type);
+
+        if (section === "bunker") {
+
+            html += `
+                <tr class="clickable-row"
+                    data-billing="${billing}"
+                    data-date="${date}"
+                    data-vessel="${vessel}"
+                    data-agent="${agent}">
+
+                    <td>${index + 1}</td>
+                    <td>${date}</td>
+                    <td><strong>${vessel}</strong></td>
+                    <td>${agent}</td>
+                    <td><code>${billing}</code></td>
+
+                    <td>
+                        <button class="btn-download"
+                            onclick="event.stopPropagation(); downloadPdf('${billing}')">
+                            📄 Unduh PDF
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }
+
+        else {
+
+            html += `
+                <tr class="clickable-row"
+                    data-billing="${billing}"
+                    data-date="${date}"
+                    data-vessel="${vessel}"
+                    data-agent="${agent}"
+                    data-type="${type}">
+
+                    <td>${index + 1}</td>
+                    <td>${date}</td>
+                    <td><strong>${vessel}</strong></td>
+                    <td>${agent}</td>
+                    <td>${type}</td>
+                    <td><code>${billing}</code></td>
+
+                    <td>
+                        <button class="btn-download"
+                            onclick="event.stopPropagation(); downloadPdf('${billing}')">
+                            📄 Unduh PDF
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }
+
+    });
+
+    tbody.innerHTML = html;
+
+    // Klik baris untuk menyalin kode billing.
+    tbody.querySelectorAll(".clickable-row").forEach(row => {
+
+        row.addEventListener("click", async function() {
+
+            const billing = this.dataset.billing;
+
+            try {
+                await navigator.clipboard.writeText(billing);
+                showToast("Kode Billing disalin: " + billing);
+            }
+
+            catch (error) {
+                showToast("Tidak dapat menyalin otomatis. Kode: " + billing);
+            }
+
         });
+
     });
 
     applyFilters();
 }
 
 
-// =====================================================
-// 12. SEARCH / FILTER
-// =====================================================
+/* =====================================================
+   12. FILTER PENCARIAN
+   ===================================================== */
 
 function applyFilters() {
-    const keyword = document.getElementById("searchInput")
-        .value.toLowerCase().trim();
 
-    const selectedColumn = document.getElementById("searchColumn").value;
+    const search = document
+        .getElementById("globalFilter")
+        .value
+        .toLowerCase()
+        .trim();
 
-    document.querySelectorAll(`#section-${activeSection} tbody tr.clickable-row`)
-        .forEach(tr => {
-            let searchText = "";
+    const selectedColumn = document
+        .getElementById("columnFilter")
+        .value;
 
-            if (selectedColumn === "all") {
-                searchText = tr.innerText;
-            } else {
-                const columnMap = {
-                    date: 1,
-                    vessel: 2,
-                    agency: 3,
-                    type: activeSection === "manual" ? 4 : -1,
-                    billing: activeSection === "manual" ? 5 : 4
-                };
+    const rows = document.querySelectorAll(
+        ".section.active .clickable-row"
+    );
 
-                const cellIndex = columnMap[selectedColumn];
+    rows.forEach(row => {
 
-                if (cellIndex >= 0 && tr.cells[cellIndex]) {
-                    searchText = tr.cells[cellIndex].innerText;
-                }
-            }
+        let text = "";
 
-            tr.classList.toggle(
-                "hidden",
-                !searchText.toLowerCase().includes(keyword)
-            );
-        });
+        if (selectedColumn === "all") {
+            text = row.innerText.toLowerCase();
+        }
+
+        else if (selectedColumn === "date") {
+            text = row.dataset.date.toLowerCase();
+        }
+
+        else if (selectedColumn === "vessel") {
+            text = row.dataset.vessel.toLowerCase();
+        }
+
+        else if (selectedColumn === "agent") {
+            text = row.dataset.agent.toLowerCase();
+        }
+
+        else if (selectedColumn === "billing") {
+            text = row.dataset.billing.toLowerCase();
+        }
+
+        else if (selectedColumn === "type") {
+            text = (row.dataset.type || "").toLowerCase();
+        }
+
+        row.classList.toggle(
+            "hidden-row",
+            search !== "" && !text.includes(search)
+        );
+
+    });
 }
 
 
-// =====================================================
-// 13. COPY BILLING NUMBER
-// =====================================================
+/* =====================================================
+   13. MENGUBAH FORMAT TANGGAL UNTUK SORTING
+   ===================================================== */
 
-async function copyBilling(code) {
-    try {
-        await navigator.clipboard.writeText(code);
-        showToast("Kode Billing disalin: " + code);
-    } catch {
-        showToast("Tidak dapat menyalin. Silakan salin manual.");
+function parseDate(value) {
+
+    if (!value) return 0;
+
+    const text = String(value).trim();
+
+    // Format dd/mm/yyyy atau dd-mm-yyyy.
+    const parts = text.split(/[\/.-]/);
+
+    if (parts.length === 3) {
+
+        let day = Number(parts[0]);
+        let month = Number(parts[1]) - 1;
+        let year = Number(parts[2]);
+
+        if (year < 100) year += 2000;
+
+        const result = new Date(year, month, day).getTime();
+
+        if (!Number.isNaN(result)) return result;
     }
+
+    const parsed = Date.parse(text);
+
+    return Number.isNaN(parsed) ? 0 : parsed;
 }
 
 
-// =====================================================
-// 14. GOOGLE DRIVE PDF SEARCH
-// =====================================================
+/* =====================================================
+   14. SORTING TANGGAL
+   ===================================================== */
 
-async function downloadPdf(billingCode) {
-    if (!DRIVE_API_KEY || DRIVE_API_KEY.includes("PASTE_")) {
-        showToast("API Key Google Drive belum diisi.");
+function sortCurrentData() {
+
+    const order = document.getElementById("dateSort").value;
+
+    if (order === "none") {
+        renderTable(currentSection);
         return;
     }
 
-    const query =
-        `'${DRIVE_FOLDER_ID}' in parents and name contains '${billingCode}' and trashed = false`;
+    const data = allData[currentSection];
 
-    const url =
-        `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(query)}&fields=files(id,name)&key=${DRIVE_API_KEY}`;
+    data.sort((a, b) => {
 
-    showToast("Mencari file PDF...");
+        const dateA = parseDate(a.date);
+        const dateB = parseDate(b.date);
 
-    try {
-        const response = await fetch(url);
-        const result = await response.json();
-
-        if (result.files && result.files.length > 0) {
-            const file = result.files[0];
-
-            window.open(
-                `https://drive.google.com/file/d/${file.id}/view`,
-                "_blank"
-            );
-
-            showToast("Membuka " + file.name);
-        } else {
-            showToast("File PDF tidak ditemukan.");
-        }
-    } catch (error) {
-        console.error(error);
-        showToast("Gagal mengakses Google Drive.");
-    }
-}
-
-
-// =====================================================
-// 15. LOGIN ACCOUNT CHECK
-// =====================================================
-
-async function parseAccountCSV(url) {
-    const response = await fetch(url, { cache: "no-store" });
-    if (!response.ok) throw new Error("Account sheet cannot be loaded");
-    return parseCSV(await response.text());
-}
-
-async function verifyAccount(url, username, password) {
-    const rows = await parseAccountCSV(url);
-
-    // Existing account sheet structure:
-    // Column B = username / user ID.
-    // Column C = password.
-    return rows.some(row =>
-        String(row[1] || "").trim() === username &&
-        String(row[2] || "").trim() === password
-    );
-}
-
-async function submitLogin(event) {
-    event.preventDefault();
-
-    const role = document.getElementById("loginRole").value;
-    const username = document.getElementById("loginId").value.trim();
-    const password = document.getElementById("loginPassword").value.trim();
-    const button = document.getElementById("loginSubmit");
-
-    button.disabled = true;
-    button.textContent = "Memeriksa...";
-
-    try {
-        const url = role === "admin"
-            ? ADMIN_ACCOUNT_CSV
-            : USER_ACCOUNT_CSV;
-
-        const valid = await verifyAccount(url, username, password);
-
-        if (!valid) {
-            showToast("Username atau password salah.");
-            return;
+        if (order === "newest") {
+            return dateB - dateA;
         }
 
-        if (role === "admin") {
-            sessionStorage.setItem("adminLoggedIn", "true");
-            sessionStorage.setItem("adminUser", username);
-            window.location.href = "dashboard_admin.html";
-        } else {
-            sessionStorage.setItem("userLoggedIn", "true");
-            sessionStorage.setItem("regularUser", username);
-            window.location.href = "dashboard_user.html";
-        }
+        return dateA - dateB;
+    });
 
-    } catch (error) {
-        console.error(error);
-        showToast("Gagal memeriksa akun. Periksa akses spreadsheet.");
-    } finally {
-        button.disabled = false;
-        button.textContent = "Masuk";
-    }
+    renderTable(currentSection);
 }
 
 
-// =====================================================
-// 16. TOAST MESSAGE
-// =====================================================
+/* =====================================================
+   15. MEMPERBARUI SEMUA DATA
+   ===================================================== */
 
-function showToast(message) {
-    const toast = document.getElementById("toast");
-    toast.textContent = message;
-    toast.classList.add("show");
+async function refreshAllData() {
 
-    setTimeout(() => toast.classList.remove("show"), 2800);
-}
+    showToast("Memperbarui data...");
 
-
-// =====================================================
-// 17. NAVIGATION BETWEEN THREE SECTIONS
-// =====================================================
-
-document.querySelectorAll(".nav-button").forEach(button => {
-    button.addEventListener("click", () => {
-        activeSection = button.dataset.section;
-
-        document.querySelectorAll(".nav-button").forEach(item => {
-            item.classList.toggle("active", item === button);
-        });
-
-        ["bunker", "inaport", "manual"].forEach(section => {
-            document.getElementById("section-" + section)
-                .classList.toggle("hidden", section !== activeSection);
-        });
-
-        applyFilters();
-    });
-});
-
-
-// =====================================================
-// 18. LOGIN POPUP EVENTS
-// =====================================================
-
-function openLogin(role) {
-    document.getElementById("loginRole").value = role;
-    document.getElementById("modalTitle").textContent =
-        role === "admin" ? "Login Admin" : "Login User";
-
-    document.getElementById("loginModal").classList.add("active");
-}
-
-document.getElementById("openAdmin")
-    .addEventListener("click", () => openLogin("admin"));
-
-document.getElementById("openUser")
-    .addEventListener("click", () => openLogin("user"));
-
-document.getElementById("closeModal")
-    .addEventListener("click", () => {
-        document.getElementById("loginModal").classList.remove("active");
-    });
-
-document.getElementById("loginForm")
-    .addEventListener("submit", submitLogin);
-
-
-// =====================================================
-// 19. SEARCH, SORT, RESET, AND REFRESH EVENTS
-// =====================================================
-
-document.getElementById("searchInput")
-    .addEventListener("input", applyFilters);
-
-document.getElementById("searchColumn")
-    .addEventListener("change", applyFilters);
-
-document.getElementById("dateSort")
-    .addEventListener("change", () => renderTable(activeSection));
-
-document.getElementById("resetButton")
-    .addEventListener("click", () => {
-        document.getElementById("searchInput").value = "";
-        document.getElementById("searchColumn").value = "all";
-        document.getElementById("dateSort").value = "none";
-        renderTable(activeSection);
-    });
-
-document.getElementById("refreshButton")
-    .addEventListener("click", loadAllSheets);
-
-
-// =====================================================
-// 20. LOAD ALL THREE SOURCES WHEN PAGE OPENS
-// No automatic 3-minute refresh.
-// =====================================================
-
-async function loadAllSheets() {
     await Promise.all([
         loadSheet("bunker"),
         loadSheet("inaport"),
         loadSheet("manual")
     ]);
+
+    showToast("Pembaruan data selesai.");
 }
 
-loadAllSheets();
+
+/* =====================================================
+   16. MENCARI PDF DI GOOGLE DRIVE
+   ===================================================== */
+
+async function downloadPdf(billingCode) {
+
+    if (!billingCode) return;
+
+    if (
+        !GDRIVE_API_KEY ||
+        GDRIVE_API_KEY.startsWith("MASUKKAN_")
+    ) {
+        showToast("API Key Google Drive belum diisi.");
+        return;
+    }
+
+    showToast("Mencari dokumen PDF...");
+
+    const query =
+        `'${GDRIVE_FOLDER_ID}' in parents and name contains '${billingCode.replace(/'/g, "\\'")}' and trashed = false`;
+
+    const apiUrl =
+        "https://www.googleapis.com/drive/v3/files?" +
+        "q=" + encodeURIComponent(query) +
+        "&fields=files(id,name,mimeType)" +
+        "&key=" + encodeURIComponent(GDRIVE_API_KEY);
+
+    try {
+
+        const response = await fetch(apiUrl);
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.error?.message || "Google Drive API error"
+            );
+        }
+
+        if (result.files && result.files.length > 0) {
+
+            const file = result.files.find(item =>
+                item.mimeType === "application/pdf"
+            ) || result.files[0];
+
+            window.open(
+                "https://drive.google.com/file/d/" + file.id + "/view",
+                "_blank"
+            );
+
+            showToast("Membuka PDF: " + file.name);
+
+        }
+
+        else {
+            showToast("PDF tidak ditemukan untuk billing " + billingCode);
+        }
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        showToast("Gagal mencari PDF. Periksa API Key dan akses Drive.");
+    }
+}
+
+
+/* =====================================================
+   17. LOGIN - MEMBACA AKUN DARI GOOGLE SHEETS
+   =====================================================
+
+   Struktur akun lama:
+   Kolom B = User ID
+   Kolom C = Password
+
+   Catatan keamanan:
+   Login berbasis CSV publik bukan sistem autentikasi aman.
+   Jangan gunakan password penting atau rahasia.
+*/
+
+async function verifyAccount(url, userId, password) {
+
+    try {
+
+        const response = await fetch(url);
+
+        if (!response.ok) return false;
+
+        const text = await response.text();
+
+        const rows = parseCSV(text);
+
+        for (const row of rows) {
+
+            const spreadsheetId = String(row[1] || "").trim();
+            const spreadsheetPass = String(row[2] || "").trim();
+
+            if (
+                spreadsheetId === userId &&
+                spreadsheetPass === password
+            ) {
+                return true;
+            }
+        }
+
+        return false;
+
+    }
+
+    catch (error) {
+
+        console.error("Gagal memeriksa akun:", error);
+
+        return false;
+    }
+}
+
+
+/* =====================================================
+   18. PROSES LOGIN
+   ===================================================== */
+
+async function handleLoginSubmit(event) {
+
+    event.preventDefault();
+
+    const role = document.getElementById("loginRole").value;
+    const userId = document.getElementById("loginId").value.trim();
+    const password = document.getElementById("loginPass").value.trim();
+
+    const button = document.getElementById("btnSubmitLogin");
+
+    button.disabled = true;
+    button.textContent = "Memeriksa...";
+
+    const accountUrl =
+        role === "admin"
+            ? ADMIN_ACCOUNT_URL
+            : USER_ACCOUNT_URL;
+
+    const valid = await verifyAccount(
+        accountUrl,
+        userId,
+        password
+    );
+
+    if (valid) {
+
+        if (role === "admin") {
+
+            sessionStorage.setItem("adminLoggedIn", "true");
+            sessionStorage.setItem("adminUser", userId);
+
+        }
+
+        else {
+
+            sessionStorage.setItem("userLoggedIn", "true");
+            sessionStorage.setItem("regularUser", userId);
+
+        }
+
+        document.getElementById("loginModal").classList.remove("active");
+
+        showToast("Login berhasil.");
+
+        // Jika Anda memiliki halaman dashboard terpisah,
+        // Anda dapat menambahkan pengalihan halaman di sini.
+
+    }
+
+    else {
+
+        showToast("User ID atau Password salah.");
+
+    }
+
+    button.disabled = false;
+    button.textContent = "Masuk";
+}
+
+
+/* =====================================================
+   19. EVENT LISTENERS / TOMBOL WEBSITE
+   ===================================================== */
+
+document.addEventListener("DOMContentLoaded", function() {
+
+    // Memuat semua data pertama kali.
+    refreshAllData();
+
+    // Navigasi tab BUNKER, INAPORT, MANUAL.
+    document.querySelectorAll(".nav-btn").forEach(button => {
+
+        button.addEventListener("click", function() {
+
+            document.querySelectorAll(".nav-btn").forEach(btn => {
+                btn.classList.remove("active");
+            });
+
+            this.classList.add("active");
+
+            currentSection = this.dataset.target;
+
+            document.querySelectorAll(".section").forEach(section => {
+                section.classList.remove("active");
+            });
+
+            document
+                .getElementById("section-" + currentSection)
+                .classList.add("active");
+
+            applyFilters();
+        });
+
+    });
+
+    // Tombol Login Admin.
+    document
+        .getElementById("openAdminLoginModal")
+        .addEventListener("click", function() {
+
+            document.getElementById("modalTitle").textContent =
+                "Login Sistem Admin";
+
+            document.getElementById("loginRole").value = "admin";
+
+            document.getElementById("loginModal").classList.add("active");
+
+        });
+
+    // Tombol Login User.
+    document
+        .getElementById("openUserLoginModal")
+        .addEventListener("click", function() {
+
+            document.getElementById("modalTitle").textContent =
+                "Login Sistem User";
+
+            document.getElementById("loginRole").value = "user";
+
+            document.getElementById("loginModal").classList.add("active");
+
+        });
+
+    // Tutup popup login.
+    document
+        .getElementById("closeLoginModal")
+        .addEventListener("click", function() {
+
+            document.getElementById("loginModal").classList.remove("active");
+
+        });
+
+    // Submit login.
+    document
+        .getElementById("loginForm")
+        .addEventListener("submit", handleLoginSubmit);
+
+    // Pencarian langsung.
+    document
+        .getElementById("globalFilter")
+        .addEventListener("input", applyFilters);
+
+    document
+        .getElementById("btnFind")
+        .addEventListener("click", applyFilters);
+
+    // Filter berdasarkan kolom.
+    document
+        .getElementById("columnFilter")
+        .addEventListener("change", applyFilters);
+
+    // Sorting tanggal.
+    document
+        .getElementById("dateSort")
+        .addEventListener("change", sortCurrentData);
+
+    // Reset pencarian dan sorting.
+    document
+        .getElementById("resetFilter")
+        .addEventListener("click", function() {
+
+            document.getElementById("globalFilter").value = "";
+            document.getElementById("columnFilter").value = "all";
+            document.getElementById("dateSort").value = "none";
+
+            applyFilters();
+            renderTable(currentSection);
+
+        });
+
+    // Refresh manual.
+    document
+        .getElementById("refreshButton")
+        .addEventListener("click", refreshAllData);
+
+    // Refresh otomatis setiap 3 menit.
+    setInterval(
+        refreshAllData,
+        AUTO_REFRESH_SECONDS * 1000
+    );
+
+});
 
 </script>
+
 </body>
 </html>
