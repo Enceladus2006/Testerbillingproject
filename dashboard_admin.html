@@ -677,7 +677,7 @@ async function loadTableData(url, tbodyId, type) {
                 dateVal        = (row[4] || '').trim(); // Col E
                 agentName      = (row[7] || '').trim(); // Col H
                 billingCode    = (row[8] || '').trim(); // Col I
-                submissionType = (row[9] || '').trim(); // Col J ("MANUAL" / "INAPORT")
+                submissionType = (row[10] || '').trim(); // Col K ("MANUAL" / "INAPORT")
             } else {
                 vesselName     = (row[1] || '').trim(); // Col B
                 agentName      = (row[6] || '').trim(); // Col G
