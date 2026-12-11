@@ -4,7 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=0.7">
     <title>Monitoring Tagihan Belum Lunas (BUNKER & SPB) - Publik</title>
+    
+    <!-- =========================================================================
+         SECTION 1: CSS STYLING
+         Controls the layout, colors, responsiveness, and popup modal appearance.
+         ========================================================================= -->
     <style>
+        /* CSS Variables for easy theme color and layout management */
         :root {
             --bg-color: #f3f6f9;
             --card-bg: #ffffff;
@@ -19,6 +25,7 @@
 
         * { box-sizing: border-box; }
 
+        /* Main Page Layout using CSS Grid (Sidebar on left, Header & Content on right) */
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: var(--bg-color);
@@ -31,6 +38,7 @@
             min-height: 100vh;
         }
 
+        /* Top Ministry Header Styling */
         .official-header {
             grid-column: 2 / 3;
             grid-row: 1 / 2;
@@ -67,6 +75,7 @@
         .official-title .office { font-size: 1.18rem; font-weight: 800; text-transform: uppercase; }
         .official-title .location { font-size: .88rem; font-weight: 700; margin-top: 2px; }
 
+        /* Left Navigation Sidebar Styling */
         .sidebar {
             grid-column: 1 / 2;
             grid-row: 1 / 3;
@@ -139,6 +148,7 @@
             border-left-color: var(--gold);
         }
 
+        /* Main Dashboard Area Styling */
         .main-wrapper {
             grid-column: 2 / 3;
             grid-row: 2 / 3;
@@ -165,6 +175,7 @@
             gap: 20px;
         }
 
+        /* Utility class used by JS to hide inactive tabs */
         .column { width: 100%; min-width: 0; transition: all 0.3s ease; }
         .column.tab-hidden { display: none !important; }
 
@@ -179,6 +190,7 @@
             letter-spacing: .25px;
         }
 
+        /* Data Table Styling */
         .table-responsive {
             background: var(--card-bg);
             border-radius: 0 0 9px 9px;
@@ -205,6 +217,7 @@
         }
         .btn-download:hover { background-color: #219653; }
 
+        /* Search & Filter Panel Styling */
         .filter-panel {
             width: 100%; margin: 0 auto 18px; background: #fff;
             border: 1px solid var(--border-color); border-radius: 9px;
@@ -219,8 +232,11 @@
         .filter-controls select, .filter-controls button { min-height: 40px; border: 1px solid #cfd8df; border-radius: 6px; padding: 8px 10px; font: inherit; font-size: .82rem; }
         .filter-controls button#resetFilter { background: #607d8b; color: #fff; border: 0; cursor: pointer; font-weight: 700; padding: 8px 16px; }
         .filter-controls button#resetFilter:hover { background: #455a64; }
+        
+        /* Utility class used by JS to hide rows that don't match search queries */
         .hidden-row { display: none !important; }
 
+        /* Floating Toast Notification Styling */
         #toast {
             visibility: hidden; width: min(92vw, 450px); background-color: #263b50;
             color: #fff; text-align: center; border-radius: 8px; padding: 12px 16px;
@@ -232,7 +248,7 @@
         @keyframes fadein { from { bottom: 0; opacity: 0; } to { bottom: 20px; opacity: 1; } }
         @keyframes fadeout { from { bottom: 20px; opacity: 1; } to { bottom: 0; opacity: 0; } }
 
-        /* MODAL */
+        /* Login Modal Popup Styling */
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.5); z-index: 2000; justify-content: center; align-items: center; }
         .modal-overlay.active { display: flex; }
         .modal-content { background: #fff; border-radius: 10px; width: 90%; max-width: 380px; padding: 24px; box-shadow: 0 5px 20px rgba(0,0,0,0.2); position: relative; animation: modalSlide 0.25s ease-out; }
@@ -247,6 +263,7 @@
         .btn-submit-login:hover { background: var(--primary-dark); }
         .btn-submit-login:disabled { background: #95a5a6; cursor: not-allowed; }
 
+        /* Mobile / Tablet Responsive Adjustments */
         @media (max-width: 768px) {
             body { display: flex; flex-direction: column; }
             .official-header { order: 1; }
@@ -263,6 +280,12 @@
 </head>
 <body>
 
+<!-- =========================================================================
+     SECTION 2: HTML STRUCTURE
+     Defines the visual skeleton: Header, Sidebar, Search Bar, Data Tables, & Modal.
+     ========================================================================= -->
+
+<!-- Top Ministry Header -->
 <header class="official-header">
     <div class="official-header-inner">
         <img class="official-logo" src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Logo_of_the_Ministry_of_Transportation_of_the_Republic_of_Indonesia.svg" alt="Logo Kementerian Perhubungan">
@@ -274,23 +297,28 @@
     </div>
 </header>
 
+<!-- Left Navigation Sidebar -->
 <nav class="sidebar">
     <div class="sidebar-header">
+        <!-- Buttons to trigger the Login Modal for Admin or User -->
         <button type="button" class="btn-login" id="openAdminLoginModal">Login Admin</button>
         <button type="button" class="btn-login" id="openUserLoginModal" style="background: #27ae60; color: #fff;">Login User</button>
     </div>
     <ul class="sidebar-menu">
+        <!-- Tab switcher buttons using 'data-target' to tell JS which table to show -->
         <li><button type="button" class="nav-btn active" data-target="bunker">Tagihan Bunker</button></li>
         <li><button type="button" class="nav-btn" data-target="spb">Tagihan SPB</button></li>
     </ul>
 </nav>
 
+<!-- Main Content Container -->
 <div class="main-wrapper">
     <div class="header-section">
         <h1>Dashboard Monitoring Tagihan Publik</h1>
         <div class="subtitle">Klik baris data untuk menyalin Kode Billing • Data diperbarui otomatis setiap 3 menit</div>
     </div>
 
+    <!-- Search & Filter Controls -->
     <div class="filter-panel">
         <div class="filter-title">🔎 Filter &amp; Urutkan Data</div>
         <div class="filter-controls">
@@ -315,7 +343,9 @@
         </div>
     </div>
 
+    <!-- Tables Container -->
     <div class="dashboard-grid">
+        <!-- BUNKER TABLE SECTION -->
         <div class="column" id="col-bunker">
             <div class="column-header">DATA TAGIHAN BUNKER</div>
             <div class="table-responsive">
@@ -330,6 +360,7 @@
                             <th>Aksi</th>
                         </tr>
                     </thead>
+                    <!-- JavaScript injects Bunker rows inside this <tbody> -->
                     <tbody id="bunkerTbody">
                         <tr><td colspan="6" style="text-align: center; color: #7f8c8d; padding: 20px;">Memuat data Bunker...</td></tr>
                     </tbody>
@@ -337,6 +368,7 @@
             </div>
         </div>
 
+        <!-- SPB TABLE SECTION (Hidden by default via 'tab-hidden' class) -->
         <div class="column tab-hidden" id="col-spb">
             <div class="column-header">DATA TAGIHAN SPB</div>
             <div class="table-responsive">
@@ -352,6 +384,7 @@
                             <th>Aksi</th>
                         </tr>
                     </thead>
+                    <!-- JavaScript injects SPB rows inside this <tbody> -->
                     <tbody id="spbTbody">
                         <tr><td colspan="7" style="text-align: center; color: #7f8c8d; padding: 20px;">Memuat data SPB...</td></tr>
                     </tbody>
@@ -368,7 +401,9 @@
             <h3 id="modalTitle">Login Sistem</h3>
             <button class="close-modal" id="closeLoginModal">&times;</button>
         </div>
+        <!-- 'onsubmit' prevents page reload and calls handleLoginSubmit() -->
         <form id="loginForm" onsubmit="event.preventDefault(); handleLoginSubmit();">
+            <!-- Hidden input tracks whether user clicked "Login Admin" or "Login User" -->
             <input type="hidden" id="loginRole" value="admin">
             <div class="form-group">
                 <label for="loginId">User ID / Username</label>
@@ -383,57 +418,116 @@
     </div>
 </div>
 
+<!-- FLOATING NOTIFICATION BAR -->
 <div id="toast">Kode Billing disalin!</div>
 
-<script>
-const csvUrlSPB = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRk2CBMS_o6UyhqpMfEIn7-xZ4wREpsLfB-2BPpVOvx4eh9y2mTKxvk0tmzPMLctKsBeUEZ2k5qBGdp/pub?gid=413308845&single=true&output=csv";
-const csvUrlBunker = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRk2CBMS_o6UyhqpMfEIn7-xZ4wREpsLfB-2BPpVOvx4eh9y2mTKxvk0tmzPMLctKsBeUEZ2k5qBGdp/pub?gid=502455271&single=true&output=csv";
 
+<!-- =========================================================================
+     SECTION 3: JAVASCRIPT LOGIC & DOCUMENTATION
+     Note: Web browsers use JavaScript (JS), not Java. JS handles fetching live 
+     data from Google Sheets, searching Google Drive for PDFs, user login, 
+     filtering tables, and updating the HTML dynamically.
+     ========================================================================= -->
+<script>
+/* ---------------------------------------------------------------------------
+   1. CONFIGURATION & API CONSTANTS
+   Edit these URLs or keys if you change spreadsheets, folders, or refresh times.
+   --------------------------------------------------------------------------- */
+
+// Public CSV links from Google Sheets ("File -> Share -> Publish to web -> CSV")
+const csvUrlSPB = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRk2CBMS_o6UyhqpMfEIn7-xZ4wREpsLfB-2BPpVOvx4eh9y2mTKxvk0tmzPMLctKsBeUEZ2k5qBGdp/pub?gid=2021040608&single=true&output=csv";
+const csvUrlBunker = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRk2CBMS_o6UyhqpMfEIn7-xZ4wREpsLfB-2BPpVOvx4eh9y2mTKxvk0tmzPMLctKsBeUEZ2k5qBGdp/pub?gid=1548907765&single=true&output=csv";
+
+// Google Sheets CSV links containing valid login credentials for Admin & User
 const csvUrlAdminAccounts = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTJMja5A8dWzcAMomGByVDbA1QrLmnKnM4zb9e0fqm1cvofBng6yDoP5fYSUorfk4bIxdJ7WiluWdsv/pub?gid=0&single=true&output=csv";
 const csvUrlUserAccounts  = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTJMja5A8dWzcAMomGByVDbA1QrLmnKnM4zb9e0fqm1cvofBng6yDoP5fYSUorfk4bIxdJ7WiluWdsv/pub?gid=84861723&single=true&output=csv";
 
+// Google Drive API settings used to locate and open Billing PDFs
 const GDRIVE_FOLDER_ID = "1_0X70ezNYfDvkvcWRMFsGzfEMh3vDCVz";
 const GDRIVE_API_KEY = "AIzaSyANJgUg47D-boHhKaoiFPvB9ZIdqn_KVhU";
+
+// Auto-refresh interval in seconds (180 seconds = 3 minutes)
 const autoRefreshSeconds = 180;
 
+
+/* ---------------------------------------------------------------------------
+   2. HELPER FUNCTIONS (Data Parsing, Security, Notifications)
+   --------------------------------------------------------------------------- */
+
+/**
+ * parseCSV(text)
+ * Purpose: Converts raw CSV text from Google Sheets into a 2D JavaScript Array (rows & columns).
+ * Why it's complex: Standard `.split(',')` breaks if a cell contains a comma inside quotes 
+ * (e.g., "PT. Pelayaran, Tbk"). This function tracks quotation marks (`insideQuote`) so commas 
+ * inside text don't accidentally split a single cell into two columns.
+ */
 function parseCSV(text) {
-    const lines = text.split(/\r\n|\n/);
+    const lines = text.split(/\r\n|\n/); // Split text into individual lines
     const result = [];
     for (let i = 0; i < lines.length; i++) {
-        if (!lines[i].trim()) continue;
+        if (!lines[i].trim()) continue; // Skip empty lines
         const row = [];
         let insideQuote = false;
         let entry = '';
         for (let j = 0; j < lines[i].length; j++) {
             const char = lines[i][j];
             if (char === '"') {
-                insideQuote = !insideQuote;
+                insideQuote = !insideQuote; // Toggle quote state
             } else if (char === ',' && !insideQuote) {
+                // End of cell reached; clean outer quotes and push to row
                 row.push(entry.trim().replace(/^"|"$/g, ''));
                 entry = '';
             } else {
-                entry += char;
+                entry += char; // Add character to current cell
             }
         }
+        // Push the final cell of the line
         row.push(entry.trim().replace(/^"|"$/g, ''));
         result.push(row);
     }
     return result;
 }
 
+/**
+ * escapeHtml(text)
+ * Purpose: Security function to prevent XSS (Cross-Site Scripting) attacks.
+ * How it works: If someone writes HTML/JS code inside the Google Sheet (like `<script>`), 
+ * converting it via `innerText` turns `<` into `&lt;` so the browser displays it safely as text 
+ * instead of executing malicious code.
+ */
 function escapeHtml(text) {
     const div = document.createElement('div');
     div.innerText = text || '';
     return div.innerHTML;
 }
 
+/**
+ * showToast(message)
+ * Purpose: Displays a temporary popup banner at the bottom of the screen for 3 seconds.
+ * Parameters: `message` (String) - The text to show to the user.
+ */
 function showToast(message) {
     const toast = document.getElementById("toast");
     toast.textContent = message;
     toast.classList.add("show");
+    // Remove the 'show' class after 3000 milliseconds (3 seconds) to hide it
     setTimeout(() => toast.classList.remove("show"), 3000);
 }
 
+
+/* ---------------------------------------------------------------------------
+   3. AUTHENTICATION & LOGIN LOGIC
+   --------------------------------------------------------------------------- */
+
+/**
+ * verifyAccount(csvUrl, userId, password)
+ * Purpose: Fetches the accounts spreadsheet and checks if the entered ID & password match any row.
+ * Note: Uses `async/await` because fetching data over the internet takes time.
+ * Column Mapping in Accounts Sheet:
+ *   - row[1] = Column B (User ID)
+ *   - row[2] = Column C (Password)
+ * Returns: `true` if credentials match, `false` otherwise.
+ */
 async function verifyAccount(csvUrl, userId, password) {
     try {
         const response = await fetch(csvUrl);
@@ -446,28 +540,35 @@ async function verifyAccount(csvUrl, userId, password) {
             const spreadsheetPass = (row[2] || '').trim();
 
             if (spreadsheetId === userId && spreadsheetPass === password) {
-                return true;
+                return true; // Match found!
             }
         }
-        return false;
+        return false; // No match found after checking all rows
     } catch (err) {
         console.error("Gagal memeriksa akun:", err);
         return false;
     }
 }
 
+/**
+ * handleLoginSubmit()
+ * Purpose: Triggered when the user submits the login form. Validates credentials, saves the 
+ * login session in the browser, and redirects to the appropriate dashboard page.
+ */
 async function handleLoginSubmit() {
     const role = document.getElementById("loginRole").value;
     const idInput = document.getElementById("loginId").value.trim();
     const passInput = document.getElementById("loginPass").value.trim();
     const submitBtn = document.getElementById("btnSubmitLogin");
 
+    // Disable button to prevent double-clicking while checking
     submitBtn.disabled = true;
     submitBtn.textContent = "Memeriksa...";
 
     let isValid = false;
     let targetUrl = "";
 
+    // Check against Admin or User spreadsheet depending on which login button was clicked
     if (role === "admin") {
         isValid = await verifyAccount(csvUrlAdminAccounts, idInput, passInput);
         targetUrl = "dashboard_admin.html";
@@ -478,6 +579,7 @@ async function handleLoginSubmit() {
 
     if (isValid) {
         showToast("Login Berhasil! Mengalihkan...");
+        // Save login status in browser's sessionStorage (clears when browser tab closes)
         if (role === "admin") {
             sessionStorage.setItem("adminLoggedIn", "true");
             sessionStorage.setItem("adminUser", idInput);
@@ -485,6 +587,7 @@ async function handleLoginSubmit() {
             sessionStorage.setItem("userLoggedIn", "true");
             sessionStorage.setItem("regularUser", idInput);
         }
+        // Wait 1.2 seconds so the user sees the success toast, then redirect
         setTimeout(() => {
             window.location.href = targetUrl;
         }, 1200);
@@ -495,15 +598,30 @@ async function handleLoginSubmit() {
     }
 }
 
+
+/* ---------------------------------------------------------------------------
+   4. GOOGLE DRIVE PDF INTEGRATION
+   --------------------------------------------------------------------------- */
+
+/**
+ * downloadPdf(billingCode)
+ * Purpose: Searches a specific Google Drive folder for any file whose name contains 
+ * the `billingCode`, then opens that PDF in a new browser tab.
+ * Parameters: `billingCode` (String) - The unique billing number to search for.
+ */
 async function downloadPdf(billingCode) {
     if (!billingCode) return;
     showToast("Mencari berkas PDF...");
+
+    // Google Drive API search query: inside target folder, name matches billingCode, not in trash
     const query = `'${GDRIVE_FOLDER_ID}' in parents and name contains '${billingCode}' and trashed = false`;
     const apiUrl = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(query)}&fields=files(id,name)&key=${GDRIVE_API_KEY}`;
 
     try {
         const response = await fetch(apiUrl);
         const data = await response.json();
+
+        // If at least one matching file is found, open the first one in a new tab
         if (data.files && data.files.length > 0) {
             const targetFile = data.files[0];
             window.open(`https://drive.google.com/file/d/${targetFile.id}/view?usp=sharing`, '_blank');
@@ -516,26 +634,57 @@ async function downloadPdf(billingCode) {
     }
 }
 
+
+/* ---------------------------------------------------------------------------
+   5. TABLE DATA LOADING & RENDERING
+   --------------------------------------------------------------------------- */
+
+/**
+ * loadTableData(url, tbodyId, type)
+ * Purpose: Fetches CSV data from Google Sheets, builds HTML table rows, injects them into 
+ * the page, and attaches click-to-copy functionality to every row.
+ * Parameters:
+ *   - `url` (String): The Google Sheet CSV URL.
+ *   - `tbodyId` (String): The HTML ID of the `<tbody>` to fill ('spbTbody' or 'bunkerTbody').
+ *   - `type` (String): Either `'spb'` or `'bunker'` to determine column mapping.
+ */
 async function loadTableData(url, tbodyId, type) {
     const tbody = document.getElementById(tbodyId);
     try {
         const response = await fetch(url);
         const text = await response.text();
         const rows = parseCSV(text);
+
+        // Remove the first row (index 0) because it contains spreadsheet column headers
         if (rows.length > 0) rows.shift();
 
         let html = '';
-        let count = 1;
+        let count = 1; // Row counter for the "No" column
 
         rows.forEach(row => {
             let vesselName, dateVal, agentName, billingCode, submissionType;
+
+            // Map spreadsheet columns (0 = Col A, 1 = Col B, etc.) based on table type
             if (type === 'spb') {
-                vesselName = row[1] || ''; dateVal = row[5] || ''; agentName = row[8] || ''; billingCode = row[9] || ''; submissionType = row[10] || '';
+                vesselName     = row[1] || '';  // Col B: Nama Kapal
+                dateVal        = row[4] || '';  // Col E: Tanggal Berangkat
+                agentName      = row[7] || '';  // Col H: Agen / Pemilik
+                billingCode    = row[8] || '';  // Col I: Kode Billing
+                submissionType = row[10] || ''; // Col K: Tipe Pengajuan
             } else {
-                vesselName = row[1] || ''; agentName = row[7] || ''; dateVal = row[8] || ''; billingCode = row[9] || ''; submissionType = row[10] || '';
+                vesselName     = row[1] || '';  // Col B: Nama Kapal
+                agentName      = row[6] || '';  // Col G: Pemohon / No.HP
+                dateVal        = row[7] || '';  // Col H: Tanggal Kegiatan
+                billingCode    = row[8] || '';  // Col I: Kode Billing
+                submissionType = row[9] || ''; // Col J: (Unused in Bunker display)
             }
+
+            // Skip empty rows or repeated header rows
             if (!vesselName || !billingCode || vesselName.toUpperCase() === "NAMA KAPAL") return;
 
+            // Build the HTML table row string. 
+            // Note: `event.stopPropagation()` on the PDF button stops the row's click-to-copy 
+            // event from firing when the user clicks "Unduh PDF".
             if (type === 'spb') {
                 html += `
                 <tr class="clickable-row" data-billing="${escapeHtml(billingCode)}" data-date="${escapeHtml(dateVal)}" data-vessel="${escapeHtml(vesselName)}" data-agent="${escapeHtml(agentName)}" data-tipe="${escapeHtml(submissionType)}">
@@ -550,69 +699,108 @@ async function loadTableData(url, tbodyId, type) {
                 </tr>`;
             }
         });
+
+        // If count is still 1, no valid rows were added; show "Tidak ada data."
         tbody.innerHTML = count === 1 ? `<tr><td colspan="7" style="text-align: center; padding: 20px;">Tidak ada data.</td></tr>` : html;
         
+        // Attach "Click row to copy Billing Code" behavior to all newly created rows
         document.querySelectorAll(".clickable-row").forEach(row => {
             row.onclick = function() {
                 navigator.clipboard.writeText(this.getAttribute("data-billing")).then(() => showToast("Disalin: " + this.getAttribute("data-billing")));
             };
         });
+
+        // Re-apply active search filter so refreshed data stays filtered
         applyFilters();
     } catch (err) {
         tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #e74c3c; padding: 20px;">Gagal memuat data.</td></tr>`;
     }
 }
 
+
+/* ---------------------------------------------------------------------------
+   6. SEARCH FILTERING & AUTO-REFRESH
+   --------------------------------------------------------------------------- */
+
+/**
+ * applyFilters()
+ * Purpose: Reads the text inside `#globalFilter` and hides any table rows that do not 
+ * contain the search term.
+ */
 function applyFilters() {
     const search = String(document.getElementById("globalFilter").value || "").toLowerCase().trim();
     document.querySelectorAll("table[data-section]").forEach(table => {
         table.querySelectorAll("tbody tr.clickable-row").forEach(row => {
             const val = row.innerText.toLowerCase();
+            // Add 'hidden-row' class if search box isn't empty AND row text doesn't match
             row.classList.toggle("hidden-row", Boolean(search) && !val.includes(search));
         });
     });
 }
 
+/**
+ * refreshAllData()
+ * Purpose: Convenience function to reload both SPB and Bunker tables at the same time.
+ */
 function refreshAllData() {
     loadTableData(csvUrlSPB, "spbTbody", "spb");
     loadTableData(csvUrlBunker, "bunkerTbody", "bunker");
 }
 
+
+/* ---------------------------------------------------------------------------
+   7. INITIALIZATION & EVENT LISTENERS
+   Runs automatically once the HTML page finishes loading (`DOMContentLoaded`).
+   --------------------------------------------------------------------------- */
 document.addEventListener("DOMContentLoaded", function() {
+    // 1. Load data immediately when the page opens
     refreshAllData();
 
+    // 2. Sidebar Tab Switching (Bunker vs SPB)
     document.querySelectorAll(".nav-btn").forEach(btn => {
         btn.addEventListener("click", () => {
+            // Remove 'active' highlight from all sidebar buttons, then highlight clicked button
             document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
             btn.classList.add("active");
+
+            // Show the selected table and hide the other using 'tab-hidden'
             const target = btn.getAttribute("data-target");
             document.getElementById("col-bunker").classList.toggle("tab-hidden", target !== "bunker");
             document.getElementById("col-spb").classList.toggle("tab-hidden", target !== "spb");
         });
     });
 
+    // 3. Login Modal Open/Close Controls
     const modal = document.getElementById("loginModal");
+    
+    // Configure modal for Admin Login
     document.getElementById("openAdminLoginModal").addEventListener("click", () => {
         document.getElementById("modalTitle").textContent = "Login Sistem Admin";
         document.getElementById("loginRole").value = "admin";
         document.getElementById("btnSubmitLogin").style.background = "#005baa";
         modal.classList.add("active");
     });
+
+    // Configure modal for Regular User Login
     document.getElementById("openUserLoginModal").addEventListener("click", () => {
         document.getElementById("modalTitle").textContent = "Login Sistem User";
         document.getElementById("loginRole").value = "user";
         document.getElementById("btnSubmitLogin").style.background = "#27ae60";
         modal.classList.add("active");
     });
+
+    // Close modal when clicking the 'X' button
     document.getElementById("closeLoginModal").addEventListener("click", () => modal.classList.remove("active"));
 
-    document.getElementById("globalFilter").addEventListener("input", applyFilters);
-    document.getElementById("btnFind").addEventListener("click", applyFilters);
+    // 4. Search & Reset Filter Controls
+    document.getElementById("globalFilter").addEventListener("input", applyFilters); // Live search as you type
+    document.getElementById("btnFind").addEventListener("click", applyFilters);     // Search on button click
     document.getElementById("resetFilter").addEventListener("click", () => {
         document.getElementById("globalFilter").value = "";
         document.querySelectorAll(".clickable-row").forEach(r => r.classList.remove("hidden-row"));
     });
 
+    // 5. Start Automatic Background Refresh (every 180,000 ms = 3 minutes)
     setInterval(refreshAllData, autoRefreshSeconds * 1000);
 });
 </script>
