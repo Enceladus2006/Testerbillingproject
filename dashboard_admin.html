@@ -10,7 +10,7 @@
          Controls the layout, colors, responsiveness, checkboxes, and action buttons.
          ========================================================================= -->
     <style>
-        /* CSS Variables for easy theme color and layout management */
+        /* CSS Variables: Change colors or sidebar width here to update the entire page */
         :root {
             --bg-color: #f3f6f9;
             --card-bg: #ffffff;
@@ -233,7 +233,7 @@
         }
         .btn-download:hover { background-color: #219653; }
 
-        /* Gold button in table header to mark checked items as Paid ("LUNAS") */
+        /* Gold button in table header to mark checked items as Paid ("Lunas") */
         .btn-mark-paid {
             background-color: var(--gold);
             color: #17324d;
@@ -249,6 +249,7 @@
             gap: 6px;
         }
         .btn-mark-paid:hover { background-color: #c29622; }
+        .btn-mark-paid:disabled { opacity: 0.6; cursor: not-allowed; }
 
         /* Search & Filter Panel Styling */
         .filter-panel {
@@ -374,7 +375,7 @@
             <div class="column-header">
                 <span>DATA TAGIHAN BUNKER</span>
                 <!-- Batch action button: sends all checked Bunker billing codes to Google Apps Script -->
-                <button type="button" class="btn-mark-paid" onclick="markPaidSelected('bunker')">
+                <button type="button" class="btn-mark-paid" id="btnMarkPaidBunker" onclick="markPaidSelected('bunker')">
                     ✔ Tandai Lunas Terpilih (<span id="countBunker">0</span>)
                 </button>
             </div>
@@ -404,7 +405,7 @@
             <div class="column-header">
                 <span>DATA TAGIHAN SPB</span>
                 <!-- Batch action button: sends all checked SPB billing codes to Google Apps Script -->
-                <button type="button" class="btn-mark-paid" onclick="markPaidSelected('spb')">
+                <button type="button" class="btn-mark-paid" id="btnMarkPaidSpb" onclick="markPaidSelected('spb')">
                     ✔ Tandai Lunas Terpilih (<span id="countSpb">0</span>)
                 </button>
             </div>
@@ -437,31 +438,78 @@
 
 
 <!-- =========================================================================
-     SECTION 3: JAVASCRIPT LOGIC & DOCUMENTATION
-     Note: Web browsers use JavaScript (JS), not Java. JS handles Admin session
-     security, fetching live CSV data from Google Sheets, searching Google Drive 
-     for PDFs, batch-marking invoices as Paid ("LUNAS") via Google Apps Script 
-     Web Apps, and filtering/refreshing the tables dynamically.
+     SECTION 3: JAVASCRIPT LOGIC & FULL DOCUMENTATION
+     Note: Web browsers execute JavaScript (JS). This script handles:
+       1. Reading unpaid billing rows from published Google Sheets CSV feeds.
+       2. Searching & opening PDF receipts from Google Drive.
+       3. Routing checked Billing Codes to the exact destination Google Sheet
+          and writing "Lunas" into the column immediately to the right of the
+          matched Billing Code via Google Apps Script.
      ========================================================================= -->
 <script>
 /* ---------------------------------------------------------------------------
-   1. CONFIGURATION & API CONSTANTS
-   Edit these URLs or keys if you change spreadsheets, Apps Scripts, or folders.
+   1. CONFIGURATION & DESTINATION ROUTING CONSTANTS
+   Edit these values whenever spreadsheet URLs, sheet tab names, columns,
+   or Google Apps Script Web App URLs change.
    --------------------------------------------------------------------------- */
 
-// Public CSV links from Google Sheets ("File -> Share -> Publish to web -> CSV")
-const csvUrlSPB = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRk2CBMS_o6UyhqpMfEIn7-xZ4wREpsLfB-2BPpVOvx4eh9y2mTKxvk0tmzPMLctKsBeUEZ2k5qBGdp/pub?gid=2021040608&single=true&output=csv";
+// A. SOURCE CSV FEEDS (Read-only published CSVs used to display unpaid bills)
+const csvUrlSPB    = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRk2CBMS_o6UyhqpMfEIn7-xZ4wREpsLfB-2BPpVOvx4eh9y2mTKxvk0tmzPMLctKsBeUEZ2k5qBGdp/pub?gid=2021040608&single=true&output=csv";
 const csvUrlBunker = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRk2CBMS_o6UyhqpMfEIn7-xZ4wREpsLfB-2BPpVOvx4eh9y2mTKxvk0tmzPMLctKsBeUEZ2k5qBGdp/pub?gid=1548907765&single=true&output=csv";
 
-// Google Apps Script Web App URLs used to update payment status ("LUNAS") in Google Sheets
+// B. APPS SCRIPT WEB APP ENDPOINTS (Backend writers that edit your Google Sheets)
+//    - APPS_SCRIPT_BUNKER_MANUAL_URL: Bound to Spreadsheet ID 1Y_VwH_jd8GFkO44_7idwXmaU8pBJpX8Sh_NgelJRzQQ
+//      (handles both "MARINA 2026" and "IZIN BUNKER 2026")
+//    - APPS_SCRIPT_INAPORT_URL: Bound to Spreadsheet ID 17nzpCqMHW7kAjhPPBC4ggkKvtW2DiZOPRluxg-DufXM
+//      (handles "FORM BILLING")
 const APPS_SCRIPT_BUNKER_MANUAL_URL = "https://script.google.com/macros/s/AKfycbz4dGqxvDsM8UHk7ixRQP562bI03NfP_D_-QY8m_0jIhsLU-0fYRx9NbeiQCdA0QWF0/exec";
-const APPS_SCRIPT_INAPORT_URL      = "https://script.google.com/macros/s/AKfycbx_iB1uWKdU36hv83gLfxPa4AFdthf114hfkTtJGmZh_8w-AtDc9Weg_19leBh0IHRdZw/exec";
+const APPS_SCRIPT_INAPORT_URL       = "https://script.google.com/macros/s/AKfycbx_iB1uWKdU36hv83gLfxPa4AFdthf114hfkTtJGmZh_8w-AtDc9Weg_19leBh0IHRdZw/exec";
 
-// Google Drive API settings used to locate and open Billing PDFs
-const GDRIVE_FOLDER_ID = "1_0X70ezNYfDvkvcWRMFsGzfEMh3vDCVz";
-const GDRIVE_API_KEY = "AIzaSyANJgUg47D-boHhKaoiFPvB9ZIdqn_KVhU";
+// C. DESTINATION SPREADSHEET ROUTING CONFIG
+//    Defines the exact Spreadsheet ID, Sheet Tab Name, Billing Code column, and Status
+//    column ("Lunas" written 1 column to the right of Billing Code) for each category.
+//    NOTE: Your Google Apps Script backend (`doGet(e)`) receives `spreadsheetId`,
+//    `sheetName`, `billingCol`, `statusCol`, and `statusText: "Lunas"` in every request!
+const PAID_MARKING_TARGETS = {
+    // 1. SPB with Tipe Pengajuan = "MANUAL" -> Spreadsheet Marina/Bunker, Sheet "MARINA 2026"
+    //    Billing Code is in Column Z (col 26), so 1 column to the right is Column AA (col 27).
+    manual: {
+        scriptUrl:     APPS_SCRIPT_BUNKER_MANUAL_URL,
+        spreadsheetId: "1Y_VwH_jd8GFkO44_7idwXmaU8pBJpX8Sh_NgelJRzQQ",
+        sheetName:     "MARINA 2026",
+        billingCol:    "Z",          // Column where script searches for matching Billing Code
+        statusCol:     "AA",         // Column immediately to the right of Z where "Lunas" is written
+        statusText:    "Lunas"
+    },
 
-// Auto-refresh interval in seconds (180 seconds = 3 minutes)
+    // 2. SPB with Tipe Pengajuan = "INAPORT" -> Spreadsheet Form Billing, Sheet "FORM BILLING"
+    //    Finds the Billing Code in the sheet and writes "Lunas" 1 column to its right.
+    inaport: {
+        scriptUrl:     APPS_SCRIPT_INAPORT_URL,
+        spreadsheetId: "17nzpCqMHW7kAjhPPBC4ggkKvtW2DiZOPRluxg-DufXM",
+        sheetName:     "FORM BILLING",
+        billingCol:    "AUTO",       // Apps Script locates the Billing Code column (or scans row)
+        statusCol:     "RIGHT_NEXT", // Writes "Lunas" in the cell immediately to the right (+1 col)
+        statusText:    "Lunas"
+    },
+
+    // 3. BUNKER -> Spreadsheet Marina/Bunker, Sheet "IZIN BUNKER 2026"
+    //    Finds the Billing Code in the sheet and writes "Lunas" 1 column to its right.
+    bunker: {
+        scriptUrl:     APPS_SCRIPT_BUNKER_MANUAL_URL,
+        spreadsheetId: "1Y_VwH_jd8GFkO44_7idwXmaU8pBJpX8Sh_NgelJRzQQ",
+        sheetName:     "IZIN BUNKER 2026",
+        billingCol:    "AUTO",       // Apps Script locates the Billing Code column (or scans row)
+        statusCol:     "RIGHT_NEXT", // Writes "Lunas" in the cell immediately to the right (+1 col)
+        statusText:    "Lunas"
+    }
+};
+
+// D. GOOGLE DRIVE PDF SETTINGS
+const GDRIVE_FOLDER_ID   = "1_0X70ezNYfDvkvcWRMFsGzfEMh3vDCVz";
+const GDRIVE_API_KEY     = "AIzaSyANJgUg47D-boHhKaoiFPvB9ZIdqn_KVhU";
+
+// E. AUTO-REFRESH INTERVAL (180 seconds = 3 minutes)
 const autoRefreshSeconds = 180;
 
 
@@ -472,9 +520,8 @@ const autoRefreshSeconds = 180;
 /**
  * checkAuth()
  * Purpose: Protects the Admin Panel from unauthorized access.
- * How it works: Checks if `adminLoggedIn` is set to `"true"` in `sessionStorage` 
- * (which is saved when logging in via index.html). If not found, it shows an 
- * alert and redirects the user back to `index.html`.
+ * How it works: Verifies that `sessionStorage.getItem("adminLoggedIn")` equals `"true"`
+ * (set during login on index.html). If missing, alerts the user and redirects to index.html.
  */
 function checkAuth() {
     const isAdminLoggedIn = sessionStorage.getItem("adminLoggedIn");
@@ -491,37 +538,37 @@ function checkAuth() {
 
 
 /* ---------------------------------------------------------------------------
-   3. HELPER FUNCTIONS (Data Parsing, Security, Notifications)
+   3. HELPER FUNCTIONS (CSV Parsing, XSS Security, Toast Notifications)
    --------------------------------------------------------------------------- */
 
 /**
  * parseCSV(text)
  * Purpose: Converts raw CSV text from Google Sheets into a 2D JavaScript Array (rows & columns).
- * Why it's complex: Standard `.split(',')` breaks if a cell contains a comma inside quotes 
- * (e.g., "PT. Pelayaran, Tbk"). This function tracks quotation marks (`insideQuote`) so commas 
- * inside text don't accidentally split a single cell into two columns.
+ * Why character-by-character parsing is used: Simple `.split(',')` breaks if a cell contains
+ * a comma inside quotes (e.g., "PT. Pelayaran, Tbk"). Tracking `insideQuote` prevents splitting
+ * quoted text into multiple columns.
  */
 function parseCSV(text) {
-    const lines = text.split(/\r\n|\n/); // Split text into individual lines
+    const lines = text.split(/\r\n|\n/); // Split text into lines (handles Windows \r\n & Unix \n)
     const result = [];
     for (let i = 0; i < lines.length; i++) {
-        if (!lines[i].trim()) continue; // Skip empty lines
+        if (!lines[i].trim()) continue; // Skip blank lines
         const row = [];
         let insideQuote = false;
         let entry = '';
         for (let j = 0; j < lines[i].length; j++) {
             const char = lines[i][j];
             if (char === '"') {
-                insideQuote = !insideQuote; // Toggle quote state
+                insideQuote = !insideQuote; // Toggle whether we are inside double quotes
             } else if (char === ',' && !insideQuote) {
-                // End of cell reached; clean outer quotes and push to row
+                // Comma outside quotes = end of column cell
                 row.push(entry.trim().replace(/^"|"$/g, ''));
                 entry = '';
             } else {
-                entry += char; // Add character to current cell
+                entry += char; // Append character to current cell
             }
         }
-        // Push the final cell of the line
+        // Push the final column cell of the row
         row.push(entry.trim().replace(/^"|"$/g, ''));
         result.push(row);
     }
@@ -530,10 +577,9 @@ function parseCSV(text) {
 
 /**
  * escapeHtml(text)
- * Purpose: Security function to prevent XSS (Cross-Site Scripting) attacks.
- * How it works: If someone writes HTML/JS code inside the Google Sheet (like `<script>`), 
- * converting it via `innerText` turns `<` into `&lt;` so the browser displays it safely as text 
- * instead of executing malicious code.
+ * Purpose: Prevents XSS (Cross-Site Scripting) injection when rendering spreadsheet values.
+ * How it works: Assigning text to `div.innerText` and reading `div.innerHTML` safely converts
+ * special characters like `<` and `>` into harmless HTML entities (`&lt;`, `&gt;`).
  */
 function escapeHtml(text) {
     const div = document.createElement('div');
@@ -543,14 +589,13 @@ function escapeHtml(text) {
 
 /**
  * showToast(message)
- * Purpose: Displays a temporary popup banner at the bottom of the screen for 3 seconds.
- * Parameters: `message` (String) - The text to show to the user.
+ * Purpose: Displays a temporary notification bar at the bottom of the screen for 3 seconds.
+ * Parameters: `message` (String) - Text to show to the user.
  */
 function showToast(message) {
     const toast = document.getElementById("toast");
     toast.textContent = message;
     toast.classList.add("show");
-    // Remove the 'show' class after 3000 milliseconds (3 seconds) to hide it
     setTimeout(() => toast.classList.remove("show"), 3000);
 }
 
@@ -561,23 +606,21 @@ function showToast(message) {
 
 /**
  * downloadPdf(billingCode)
- * Purpose: Searches a specific Google Drive folder for any file whose name contains 
- * the `billingCode`, then opens that PDF in a new browser tab.
- * Parameters: `billingCode` (String) - The unique billing number to search for.
+ * Purpose: Searches the configured Google Drive folder (`GDRIVE_FOLDER_ID`) for a PDF
+ * whose filename contains `billingCode`, and opens it in a new browser tab.
+ * Parameters: `billingCode` (String) - The 15-digit billing code to search for.
  */
 async function downloadPdf(billingCode) {
     if (!billingCode) return;
     showToast("Mencari berkas PDF...");
 
-    // Google Drive API search query: inside target folder, name matches billingCode, not in trash
+    // Build Google Drive API v3 search query
     const query = `'${GDRIVE_FOLDER_ID}' in parents and name contains '${billingCode}' and trashed = false`;
     const apiUrl = `https://www.googleapis.com/drive/v3/files?q=${encodeURIComponent(query)}&fields=files(id,name)&key=${GDRIVE_API_KEY}`;
 
     try {
         const response = await fetch(apiUrl);
         const data = await response.json();
-
-        // If at least one matching file is found, open the first one in a new tab
         if (data.files && data.files.length > 0) {
             const targetFile = data.files[0];
             window.open(`https://drive.google.com/file/d/${targetFile.id}/view?usp=sharing`, '_blank');
@@ -597,12 +640,22 @@ async function downloadPdf(billingCode) {
 
 /**
  * loadTableData(url, tbodyId, type)
- * Purpose: Fetches CSV data from Google Sheets, builds HTML table rows (including admin 
- * selection checkboxes), injects them into the page, and attaches click-to-copy behavior.
- * Parameters:
- *   - `url` (String): The Google Sheet CSV URL.
- *   - `tbodyId` (String): The HTML ID of the `<tbody>` to fill ('spbTbody' or 'bunkerTbody').
- *   - `type` (String): Either `'spb'` or `'bunker'` to determine column mapping.
+ * Purpose: Fetches CSV data from Google Sheets, extracts the required columns, builds HTML
+ * table rows with selection checkboxes, injects them into `<tbody>`, and binds click-to-copy.
+ *
+ * SPREADSHEET COLUMN MAPPING (0-indexed: 0 = Col A, 1 = Col B, etc.):
+ *   - For `type === 'spb'`:
+ *       row[1]  -> Col B: Nama Kapal
+ *       row[4]  -> Col E: Tanggal Berangkat
+ *       row[7]  -> Col H: Agen / Pemilik
+ *       row[8]  -> Col I: Kode Billing
+ *       row[9]  -> Col J: Tipe Pengajuan ("MANUAL" or "INAPORT")
+ *   - For `type === 'bunker'`:
+ *       row[1]  -> Col B: Nama Kapal
+ *       row[6]  -> Col G: Pemohon / No.HP
+ *       row[7]  -> Col H: Tanggal Kegiatan
+ *       row[8]  -> Col I: Kode Billing
+ *       row[9]  -> Col J: Tipe Pengajuan (optional)
  */
 async function loadTableData(url, tbodyId, type) {
     const tbody = document.getElementById(tbodyId);
@@ -611,36 +664,34 @@ async function loadTableData(url, tbodyId, type) {
         const text = await response.text();
         const rows = parseCSV(text);
 
-        // Remove the first row (index 0) because it contains spreadsheet column headers
+        // Remove the first row (header row) from the CSV array
         if (rows.length > 0) rows.shift();
 
         let html = '';
-        let count = 1; // Row counter for the "No" column
+        let count = 1; // Sequential row numbering ("No")
 
         rows.forEach(row => {
             let vesselName, dateVal, agentName, billingCode, submissionType;
-
-            // Map spreadsheet columns (0 = Col A, 1 = Col B, etc.) based on table type
             if (type === 'spb') {
-                vesselName     = row[1] || '';  // Col B: Nama Kapal
-                dateVal        = row[4] || '';  // Col E: Tanggal Berangkat
-                agentName      = row[7] || '';  // Col H: Agen / Pemilik
-                billingCode    = row[8] || '';  // Col I: Kode Billing
-                submissionType = row[9] || '';  // Col J: Tipe Pengajuan
+                vesselName     = (row[1] || '').trim(); // Col B
+                dateVal        = (row[4] || '').trim(); // Col E
+                agentName      = (row[7] || '').trim(); // Col H
+                billingCode    = (row[8] || '').trim(); // Col I
+                submissionType = (row[9] || '').trim(); // Col J ("MANUAL" / "INAPORT")
             } else {
-                vesselName     = row[1] || '';  // Col B: Nama Kapal
-                agentName      = row[6] || '';  // Col G: Pemohon / No.HP
-                dateVal        = row[7] || '';  // Col H: Tanggal Kegiatan
-                billingCode    = row[8] || '';  // Col I: Kode Billing
-                submissionType = row[9] || '';  // Col J: Tipe Pengajuan (if present)
+                vesselName     = (row[1] || '').trim(); // Col B
+                agentName      = (row[6] || '').trim(); // Col G
+                dateVal        = (row[7] || '').trim(); // Col H
+                billingCode    = (row[8] || '').trim(); // Col I
+                submissionType = (row[9] || '').trim(); // Col J
             }
 
-            // Skip empty rows or repeated header rows
+            // Skip blank rows or repeated header rows
             if (!vesselName || !billingCode || vesselName.toUpperCase() === "NAMA KAPAL") return;
 
-            // Build the HTML table row string with a selection checkbox in the first column.
-            // Note: `event.stopPropagation()` on checkboxes and buttons prevents the row's 
-            // click-to-copy event from firing when checking boxes or clicking "Unduh PDF".
+            // Build HTML table row.
+            // Note: `event.stopPropagation()` on checkboxes and buttons stops the row's
+            // click-to-copy event from firing when checking boxes or downloading PDFs.
             if (type === 'spb') {
                 html += `
                 <tr class="clickable-row" data-billing="${escapeHtml(billingCode)}" data-date="${escapeHtml(dateVal)}" data-vessel="${escapeHtml(vesselName)}" data-agent="${escapeHtml(agentName)}" data-tipe="${escapeHtml(submissionType)}">
@@ -651,7 +702,7 @@ async function loadTableData(url, tbodyId, type) {
             } else {
                 html += `
                 <tr class="clickable-row" data-billing="${escapeHtml(billingCode)}" data-date="${escapeHtml(dateVal)}" data-vessel="${escapeHtml(vesselName)}" data-agent="${escapeHtml(agentName)}">
-                    <td class="checkbox-col" onclick="event.stopPropagation();"><input type="checkbox" class="row-checkbox bunker-cb" value="${escapeHtml(billingCode)}" onchange="updateSelectedCount('bunker')"></td>
+                    <td class="checkbox-col" onclick="event.stopPropagation();"><input type="checkbox" class="row-checkbox bunker-cb" value="${escapeHtml(billingCode)}" data-tipe="bunker" onchange="updateSelectedCount('bunker')"></td>
                     <td>${count++}</td><td>${escapeHtml(dateVal)}</td><td><strong>${escapeHtml(vesselName)}</strong></td><td>${escapeHtml(agentName)}</td><td><code>${escapeHtml(billingCode)}</code></td>
                     <td><button type="button" class="btn-download" onclick="event.stopPropagation(); downloadPdf('${escapeHtml(billingCode)}');">📄 Unduh PDF</button></td>
                 </tr>`;
@@ -661,7 +712,11 @@ async function loadTableData(url, tbodyId, type) {
         const totalCols = type === 'spb' ? 8 : 7;
         tbody.innerHTML = count === 1 ? `<tr><td colspan="${totalCols}" style="text-align: center; padding: 20px;">Tidak ada data.</td></tr>` : html;
         
-        // Attach "Click row to copy Billing Code" behavior (ignoring clicks directly on checkboxes)
+        // Uncheck the "Select All" header box whenever table data reloads
+        const selectAllEl = document.getElementById(type === 'bunker' ? 'selectAllBunker' : 'selectAllSpb');
+        if (selectAllEl) selectAllEl.checked = false;
+
+        // Attach "Click row to copy Billing Code" listener (ignoring clicks on checkboxes)
         document.querySelectorAll(".clickable-row").forEach(row => {
             row.onclick = function(e) {
                 if (e.target.tagName && e.target.tagName.toLowerCase() === 'input') return;
@@ -669,7 +724,6 @@ async function loadTableData(url, tbodyId, type) {
             };
         });
 
-        // Reset/update the selected counter badge and re-apply active search filters
         updateSelectedCount(type);
         applyFilters();
     } catch (err) {
@@ -680,15 +734,14 @@ async function loadTableData(url, tbodyId, type) {
 
 
 /* ---------------------------------------------------------------------------
-   6. ADMIN BATCH SELECTION & MARK AS PAID ("LUNAS") LOGIC
+   6. ADMIN BATCH SELECTION & PAID MARKING ("Lunas") LOGIC
    --------------------------------------------------------------------------- */
 
 /**
  * toggleSelectAll(type, isChecked)
- * Purpose: Selects or deselects all currently visible checkboxes in a table when the 
- * header "Select All" checkbox is clicked.
- * Note: Skips rows hidden by the search filter (`hidden-row`) so hidden items aren't 
- * accidentally modified.
+ * Purpose: Checks or unchecks all currently VISIBLE checkboxes in the active table
+ * when the header "Select All" checkbox is clicked. Rows hidden by the search filter
+ * (`hidden-row`) are skipped so hidden bills aren't accidentally marked paid.
  */
 function toggleSelectAll(type, isChecked) {
     const checkboxes = document.querySelectorAll(`.${type}-cb`);
@@ -703,8 +756,8 @@ function toggleSelectAll(type, isChecked) {
 
 /**
  * updateSelectedCount(type)
- * Purpose: Updates the number displayed inside the "Tandai Lunas Terpilih (X)" button 
- * whenever checkboxes are toggled.
+ * Purpose: Updates the counter number inside "✔ Tandai Lunas Terpilih (X)" whenever
+ * checkboxes are checked or unchecked.
  */
 function updateSelectedCount(type) {
     const checkedCount = document.querySelectorAll(`.${type}-cb:checked`).length;
@@ -718,13 +771,73 @@ function updateSelectedCount(type) {
 }
 
 /**
+ * sendPaidBatch(targetConfig, items, groupType)
+ * Purpose: Sends a single group of checked billing codes to its designated Google Apps Script
+ * endpoint so the script finds each matching Billing Code and writes "Lunas" in the column
+ * immediately to its right.
+ * Parameters:
+ *   - `targetConfig` (Object): Entry from `PAID_MARKING_TARGETS` (`manual`, `inaport`, or `bunker`).
+ *   - `items` (Array): List of `{ billingCode, tipe, targetSheet, billingCol, statusCol, statusText }`.
+ *   - `groupType` (String): `'manual'`, `'inaport'`, or `'bunker'`.
+ * Returns: `{ ok: Boolean, count: Number, message: String }`
+ */
+async function sendPaidBatch(targetConfig, items, groupType) {
+    // Enrich each item with explicit routing metadata so the Apps Script knows the exact
+    // Spreadsheet ID, Sheet Tab Name, Billing Code column, and Status column ("Lunas").
+    const enrichedItems = items.map(item => ({
+        billingCode:   item.billingCode,
+        tipe:          item.tipe,
+        spreadsheetId: targetConfig.spreadsheetId,
+        sheetName:     targetConfig.sheetName,
+        billingCol:    targetConfig.billingCol,
+        statusCol:     targetConfig.statusCol,
+        statusText:    targetConfig.statusText
+    }));
+
+    // Build URL query parameters (using HTTP GET avoids browser CORS preflight blocks on Apps Script)
+    const params = new URLSearchParams({
+        action:        "markPaid",
+        type:          groupType,
+        spreadsheetId: targetConfig.spreadsheetId,
+        sheetName:     targetConfig.sheetName,
+        billingCol:    targetConfig.billingCol,
+        statusCol:     targetConfig.statusCol,
+        statusText:    targetConfig.statusText,
+        data:          JSON.stringify(enrichedItems)
+    });
+
+    const response = await fetch(`${targetConfig.scriptUrl}?${params.toString()}`);
+    const res = await response.json();
+
+    if (res.status === "success") {
+        return {
+            ok: true,
+            count: res.count !== undefined ? res.count : items.length,
+            message: res.message || "Berhasil"
+        };
+    } else {
+        return {
+            ok: false,
+            count: 0,
+            message: res.message || `Gagal memperbarui sheet ${targetConfig.sheetName}`
+        };
+    }
+}
+
+/**
  * markPaidSelected(type)
- * Purpose: Collects all checked billing codes in the chosen table (`'bunker'` or `'spb'`), 
- * asks for confirmation, and sends them to the appropriate Google Apps Script Web App 
- * to mark those records as Paid ("LUNAS") in the Google Sheet.
- * Routing Logic:
- *   - Bunker & Manual SPB requests -> `APPS_SCRIPT_BUNKER_MANUAL_URL`
- *   - SPB requests containing "inaport" in `data-tipe` -> `APPS_SCRIPT_INAPORT_URL`
+ * Purpose: Main function triggered when clicking "✔ Tandai Lunas Terpilih".
+ * How it works:
+ *   1. Collects all checked checkboxes in either the Bunker or SPB table.
+ *   2. Separates checked items by destination sheet:
+ *        - If `type === 'bunker'` -> routes to `PAID_MARKING_TARGETS.bunker` ("IZIN BUNKER 2026").
+ *        - If `type === 'spb'`:
+ *            * Rows whose Tipe Pengajuan contains `"inaport"` -> routes to `PAID_MARKING_TARGETS.inaport` ("FORM BILLING").
+ *            * All other rows (Tipe Pengajuan `"MANUAL"`) -> routes to `PAID_MARKING_TARGETS.manual` ("MARINA 2026", Col AA).
+ *      (Note: Splitting SPB items into `manual` and `inaport` buckets allows you to check both
+ *       MANUAL and INAPORT rows at the same time and process both sheets in one click!)
+ *   3. Sends each non-empty batch to its Google Apps Script Web App.
+ *   4. Displays total updated rows and refreshes the tables.
  */
 async function markPaidSelected(type) {
     const selectedBoxes = document.querySelectorAll(`.${type}-cb:checked`);
@@ -733,51 +846,89 @@ async function markPaidSelected(type) {
         return;
     }
 
-    // Build an array of objects containing each checked billingCode and submission type
-    const itemsToProcess = [];
-    selectedBoxes.forEach(cb => {
-        itemsToProcess.push({
-            billingCode: cb.value,
-            tipe: cb.getAttribute('data-tipe') || 'bunker'
-        });
-    });
-
-    if (!confirm(`Apakah Anda yakin ingin menandai ${itemsToProcess.length} kode billing terpilih sebagai LUNAS?`)) return;
-
-    showToast("Memproses penandaan LUNAS...");
-
-    // Determine which Google Apps Script endpoint should handle this batch
-    let targetUrl = APPS_SCRIPT_BUNKER_MANUAL_URL;
-    if (type === 'spb') {
-        const hasInaport = Array.from(selectedBoxes).some(cb => {
-            const t = (cb.getAttribute('data-tipe') || "").toLowerCase();
-            return t.indexOf('inaport') !== -1;
-        });
-        if (hasInaport) {
-            targetUrl = APPS_SCRIPT_INAPORT_URL;
-        }
+    if (!confirm(`Apakah Anda yakin ingin menandai ${selectedBoxes.length} kode billing terpilih sebagai "Lunas"?`)) {
+        return;
     }
 
-    try {
-        // Use HTTP GET with URL query parameters to avoid browser CORS preflight issues with Apps Script
-        const params = new URLSearchParams({
-            action: "markPaid",
-            type: type,
-            data: JSON.stringify(itemsToProcess)
-        });
+    // Disable the button temporarily to prevent accidental double submissions
+    const actionBtn = document.getElementById(type === 'bunker' ? 'btnMarkPaidBunker' : 'btnMarkPaidSpb');
+    if (actionBtn) actionBtn.disabled = true;
 
-        const response = await fetch(`${targetUrl}?${params.toString()}`);
-        const res = await response.json();
-        
-        if (res.status === "success") {
-            showToast(`✅ Berhasil menandai ${res.count || itemsToProcess.length} billing sebagai LUNAS!`);
-            refreshAllData(); // Reload tables to reflect updated status
+    showToast("Memproses penandaan Lunas ke Spreadsheet...");
+
+    try {
+        let totalMarked = 0;
+        const errors = [];
+
+        if (type === 'bunker') {
+            // Collect all checked Bunker billing codes -> Sheet "IZIN BUNKER 2026"
+            const bunkerItems = Array.from(selectedBoxes).map(cb => ({
+                billingCode: cb.value.trim(),
+                tipe: "bunker"
+            }));
+
+            const result = await sendPaidBatch(PAID_MARKING_TARGETS.bunker, bunkerItems, "bunker");
+            if (result.ok) {
+                totalMarked += result.count;
+            } else {
+                errors.push(`IZIN BUNKER 2026: ${result.message}`);
+            }
+
         } else {
-            alert("⚠️ Terjadi kesalahan: " + (res.message || "Gagal memperbarui spreadsheet"));
+            // Split checked SPB rows into two buckets: INAPORT vs MANUAL
+            const manualItems  = []; // Goes to Sheet "MARINA 2026", Column AA
+            const inaportItems = []; // Goes to Sheet "FORM BILLING", right of Billing Code
+
+            selectedBoxes.forEach(cb => {
+                const rawTipe = (cb.getAttribute('data-tipe') || "").trim();
+                const itemObj = {
+                    billingCode: cb.value.trim(),
+                    tipe: rawTipe || "MANUAL"
+                };
+
+                if (rawTipe.toLowerCase().includes("inaport")) {
+                    inaportItems.push(itemObj);
+                } else {
+                    manualItems.push(itemObj);
+                }
+            });
+
+            // Process MANUAL items if any were checked
+            if (manualItems.length > 0) {
+                const manualRes = await sendPaidBatch(PAID_MARKING_TARGETS.manual, manualItems, "manual");
+                if (manualRes.ok) {
+                    totalMarked += manualRes.count;
+                } else {
+                    errors.push(`MARINA 2026 (Manual): ${manualRes.message}`);
+                }
+            }
+
+            // Process INAPORT items if any were checked
+            if (inaportItems.length > 0) {
+                const inaportRes = await sendPaidBatch(PAID_MARKING_TARGETS.inaport, inaportItems, "inaport");
+                if (inaportRes.ok) {
+                    totalMarked += inaportRes.count;
+                } else {
+                    errors.push(`FORM BILLING (Inaport): ${inaportRes.message}`);
+                }
+            }
+        }
+
+        // Report final outcome to the Admin
+        if (errors.length === 0) {
+            showToast(`✅ Berhasil menandai ${totalMarked} billing sebagai "Lunas"!`);
+            refreshAllData();
+        } else if (totalMarked > 0) {
+            alert(`⚠️ Sebagian berhasil (${totalMarked} Lunas), namun ada error:\n- ` + errors.join("\n- "));
+            refreshAllData();
+        } else {
+            alert("⚠️ Terjadi kesalahan:\n- " + errors.join("\n- "));
         }
     } catch (err) {
         console.error("Gagal mengirim data penandaan:", err);
         showToast("❌ Gagal terhubung ke server penandaan.");
+    } finally {
+        if (actionBtn) actionBtn.disabled = false;
     }
 }
 
@@ -788,15 +939,14 @@ async function markPaidSelected(type) {
 
 /**
  * applyFilters()
- * Purpose: Reads the text inside `#globalFilter` and hides any table rows that do not 
- * contain the search term.
+ * Purpose: Reads the text inside `#globalFilter` and hides any table rows that do not
+ * contain the search keyword.
  */
 function applyFilters() {
     const search = String(document.getElementById("globalFilter").value || "").toLowerCase().trim();
     document.querySelectorAll("table[data-section]").forEach(table => {
         table.querySelectorAll("tbody tr.clickable-row").forEach(row => {
             const val = row.innerText.toLowerCase();
-            // Add 'hidden-row' class if search box isn't empty AND row text doesn't match
             row.classList.toggle("hidden-row", Boolean(search) && !val.includes(search));
         });
     });
@@ -804,7 +954,7 @@ function applyFilters() {
 
 /**
  * refreshAllData()
- * Purpose: Convenience function to reload both SPB and Bunker tables at the same time.
+ * Purpose: Reloads both SPB and Bunker tables from their published CSV links.
  */
 function refreshAllData() {
     loadTableData(csvUrlSPB, "spbTbody", "spb");
@@ -817,10 +967,10 @@ function refreshAllData() {
    Runs automatically once the HTML page finishes loading (`DOMContentLoaded`).
    --------------------------------------------------------------------------- */
 document.addEventListener("DOMContentLoaded", function() {
-    // 1. Verify Admin session before loading data
+    // 1. Verify Admin login session before loading any data
     checkAuth();
 
-    // 2. Load data immediately when the page opens
+    // 2. Load Bunker and SPB tables immediately on page open
     refreshAllData();
 
     // 3. Sidebar Tab Switching (Bunker vs SPB)
@@ -834,7 +984,7 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     });
 
-    // 4. Logout Button: clears sessionStorage and redirects to index.html
+    // 4. Logout Button: clears sessionStorage and returns to index.html
     document.getElementById("btnLogout").addEventListener("click", function() {
         sessionStorage.removeItem("adminLoggedIn");
         sessionStorage.removeItem("adminUser");
@@ -849,7 +999,7 @@ document.addEventListener("DOMContentLoaded", function() {
         document.querySelectorAll(".clickable-row").forEach(r => r.classList.remove("hidden-row"));
     });
 
-    // 6. Start Automatic Background Refresh (every 180,000 ms = 3 minutes)
+    // 6. Automatic Background Refresh every 3 minutes (180,000 ms)
     setInterval(refreshAllData, autoRefreshSeconds * 1000);
 });
 </script>
