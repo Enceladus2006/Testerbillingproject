@@ -285,7 +285,7 @@
 
 <div class="main-wrapper">
     <div class="header-section">
-        <h1>Dashboard Monitoring Tagihan (User Panel)</h1>
+        <h1>Dashboard Monitoring Tagihan</h1>
         <div class="subtitle">Klik baris data untuk menyalin Kode Billing • Data diperbarui otomatis setiap 3 menit</div>
     </div>
 
@@ -362,8 +362,8 @@
 <div id="toast">Kode Billing disalin!</div>
 
 <script>
-const csvUrlSPB = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRk2CBMS_o6UyhqpMfEIn7-xZ4wREpsLfB-2BPpVOvx4eh9y2mTKxvk0tmzPMLctKsBeUEZ2k5qBGdp/pub?gid=413308845&single=true&output=csv";
-const csvUrlBunker = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRk2CBMS_o6UyhqpMfEIn7-xZ4wREpsLfB-2BPpVOvx4eh9y2mTKxvk0tmzPMLctKsBeUEZ2k5qBGdp/pub?gid=502455271&single=true&output=csv";
+const csvUrlSPB = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRk2CBMS_o6UyhqpMfEIn7-xZ4wREpsLfB-2BPpVOvx4eh9y2mTKxvk0tmzPMLctKsBeUEZ2k5qBGdp/pub?gid=2021040608&single=true&output=csv";
+const csvUrlBunker = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRk2CBMS_o6UyhqpMfEIn7-xZ4wREpsLfB-2BPpVOvx4eh9y2mTKxvk0tmzPMLctKsBeUEZ2k5qBGdp/pub?gid=1548907765&single=true&output=csv";
 
 const GDRIVE_FOLDER_ID = "1_0X70ezNYfDvkvcWRMFsGzfEMh3vDCVz";
 const GDRIVE_API_KEY = "AIzaSyANJgUg47D-boHhKaoiFPvB9ZIdqn_KVhU";
@@ -455,9 +455,17 @@ async function loadTableData(url, tbodyId, type) {
         rows.forEach(row => {
             let vesselName, dateVal, agentName, billingCode, submissionType;
             if (type === 'spb') {
-                vesselName = row[1] || ''; dateVal = row[5] || ''; agentName = row[8] || ''; billingCode = row[9] || ''; submissionType = row[10] || '';
+                vesselName     = (row[1] || '').trim();
+                dateVal        = (row[4] || '').trim();
+                agentName      = (row[7] || '').trim();
+                billingCode    = (row[8] || '').trim();
+                submissionType = (row[10] || '').trim();
             } else {
-                vesselName = row[1] || ''; agentName = row[7] || ''; dateVal = row[8] || ''; billingCode = row[9] || ''; submissionType = row[10] || '';
+                vesselName     = (row[1] || '').trim();
+                agentName      = (row[6] || '').trim();
+                dateVal        = (row[7] || '').trim();
+                billingCode    = (row[8] || '').trim();
+                submissionType = (row[9] || '').trim();
             }
             if (!vesselName || !billingCode || vesselName.toUpperCase() === "NAMA KAPAL") return;
 
@@ -475,7 +483,8 @@ async function loadTableData(url, tbodyId, type) {
                 </tr>`;
             }
         });
-        tbody.innerHTML = count === 1 ? `<tr><td colspan="7" style="text-align: center; padding: 20px;">Tidak ada data.</td></tr>` : html;
+        const totalCols = type === 'spb' ? 7 : 6;
+        tbody.innerHTML = count === 1 ? `<tr><td colspan="${totalCols}" style="text-align: center; padding: 20px;">Tidak ada data.</td></tr>` : html;
         
         document.querySelectorAll(".clickable-row").forEach(row => {
             row.onclick = function() {
@@ -484,7 +493,8 @@ async function loadTableData(url, tbodyId, type) {
         });
         applyFilters();
     } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #e74c3c; padding: 20px;">Gagal memuat data.</td></tr>`;
+        const totalCols = type === 'spb' ? 7 : 6;
+        tbody.innerHTML = `<tr><td colspan="${totalCols}" style="text-align: center; color: #e74c3c; padding: 20px;">Gagal memuat data.</td></tr>`;
     }
 }
 
